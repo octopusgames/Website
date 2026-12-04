@@ -4,7 +4,8 @@ import React, { useEffect, useRef } from "react";
 
 /**
  * Enables smooth full-screen section stepping on desktop wheel input while
- * keeping mobile touch scrolling 100% native and lag-free.
+ * keeping mobile touch scrolling 100% free and native (preventing scroll-snap
+ * from jumping to or trapping at the footer on mobile).
  */
 export function HomeSnapContainer({
   children,
@@ -22,10 +23,13 @@ export function HomeSnapContainer({
     const prevScrollBehavior = html.style.scrollBehavior;
 
     html.style.scrollPaddingTop = "4.5rem";
-    html.style.scrollSnapType = isTouchDevice ? "y mandatory" : "y proximity";
+
     if (isTouchDevice) {
-      // Avoid smooth-scroll fighting native touch flick inertia on mobile
+      // Never enable CSS scroll-snap on mobile so it opens at top and never locks on the footer
+      html.style.scrollSnapType = "none";
       html.style.scrollBehavior = "auto";
+    } else {
+      html.style.scrollSnapType = "y proximity";
     }
 
     function getSnapSections(): HTMLElement[] {

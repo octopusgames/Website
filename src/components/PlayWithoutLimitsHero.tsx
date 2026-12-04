@@ -436,7 +436,7 @@ export function PlayWithoutLimitsHero() {
       ref={sectionRef}
       data-snap-section
       aria-label="Octopus Games — Play Without Limits"
-      className="relative flex h-[calc(100svh-4.5rem)] min-h-[520px] snap-start flex-col items-center justify-center overflow-hidden bg-black"
+      className="relative flex h-[calc(100svh-4.5rem)] min-h-[520px] flex-col items-center justify-center overflow-hidden bg-black md:snap-start"
     >
       {/* Interactive 3D Polyhedron & Grid Canvas Backdrop */}
       <canvas

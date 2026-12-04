@@ -472,7 +472,7 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
       data-snap-section
       id={`game-showcase-${index}`}
       aria-label={`${game.title} Gameplay Video Showcase`}
-      className="relative flex h-[calc(100svh-4.5rem)] min-h-[540px] snap-start items-center overflow-hidden bg-[#05090e]"
+      className="relative flex h-[calc(100svh-4.5rem)] min-h-[540px] items-center overflow-hidden bg-[#05090e] md:snap-start"
     >
       {/* Background Video or Live 60fps Gameplay Canvas */}
       {game.videoUrl ? (

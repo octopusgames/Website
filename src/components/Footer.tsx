@@ -36,7 +36,7 @@ export function Footer() {
     <footer
       data-snap-section
       id="site-footer"
-      className="snap-end border-t border-white/[0.08] bg-[#05080c]"
+      className="border-t border-white/[0.08] bg-[#05080c]"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-12 lg:grid-cols-12">
