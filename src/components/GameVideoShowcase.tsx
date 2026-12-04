@@ -34,9 +34,14 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
 
     let animId = 0;
 
+    function getDpr() {
+      const cap = window.innerWidth < 768 ? 1.25 : 2;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    }
+
     function resize() {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
@@ -102,13 +107,13 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
         }
       }
 
-      // Outer vessel glow
-      c.shadowColor = "rgba(0, 229, 255, 0.2)";
-      c.shadowBlur = 24 * dpr;
+      // Outer vessel glow (fast double-stroke without expensive shadowBlur)
       traceVesselPath(0);
       c.fillStyle = "rgba(15, 25, 38, 0.62)";
       c.fill();
-      c.shadowBlur = 0;
+      c.lineWidth = 5 * dpr;
+      c.strokeStyle = "rgba(0, 229, 255, 0.12)";
+      c.stroke();
 
       // Clipped liquid layers
       c.save();
@@ -196,7 +201,7 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
       if (!canvas || !ctx) return;
       const w = canvas.width;
       const h = canvas.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
 
       // Rich studio puzzle stage backdrop
       const bgGrad = ctx.createLinearGradient(0, 0, w, h);
@@ -308,11 +313,13 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
           targetX,
           targetSurfaceY + 4 * dpr
         );
-        ctx.strokeStyle = streamColor.fill;
-        ctx.lineWidth = (5.5 + Math.sin(t * 0.3) * 0.9) * dpr;
         ctx.lineCap = "round";
-        ctx.shadowColor = streamColor.fill;
-        ctx.shadowBlur = 14 * dpr;
+        ctx.globalAlpha = 0.25;
+        ctx.strokeStyle = streamColor.fill;
+        ctx.lineWidth = 10 * dpr;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = (5.5 + Math.sin(t * 0.3) * 0.9) * dpr;
         ctx.stroke();
         ctx.restore();
       }
@@ -465,7 +472,7 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
       data-snap-section
       id={`game-showcase-${index}`}
       aria-label={`${game.title} Gameplay Video Showcase`}
-      className="relative flex h-[calc(100vh-4.5rem)] min-h-[560px] snap-start snap-always items-center overflow-hidden bg-[#05090e]"
+      className="relative flex h-[calc(100svh-4.5rem)] min-h-[540px] snap-start items-center overflow-hidden bg-[#05090e]"
     >
       {/* Background Video or Live 60fps Gameplay Canvas */}
       {game.videoUrl ? (

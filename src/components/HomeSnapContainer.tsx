@@ -3,9 +3,8 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Enables clean full-screen section stepping on the Home page:
- * a small scroll on the 3D "Play Without Limits" hero transitions smoothly
- * straight to the first game video, through any added games, and down to the footer.
+ * Enables smooth full-screen section stepping on desktop wheel input while
+ * keeping mobile touch scrolling 100% native and lag-free.
  */
 export function HomeSnapContainer({
   children,
@@ -17,11 +16,17 @@ export function HomeSnapContainer({
 
   useEffect(() => {
     const html = document.documentElement;
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
     const prevScrollPadding = html.style.scrollPaddingTop;
     const prevSnapType = html.style.scrollSnapType;
+    const prevScrollBehavior = html.style.scrollBehavior;
 
     html.style.scrollPaddingTop = "4.5rem";
-    html.style.scrollSnapType = "y proximity";
+    html.style.scrollSnapType = isTouchDevice ? "y mandatory" : "y proximity";
+    if (isTouchDevice) {
+      // Avoid smooth-scroll fighting native touch flick inertia on mobile
+      html.style.scrollBehavior = "auto";
+    }
 
     function getSnapSections(): HTMLElement[] {
       return Array.from(
@@ -95,14 +100,19 @@ export function HomeSnapContainer({
       }, 650);
     }
 
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    window.addEventListener("scroll", syncActiveIndex, { passive: true });
+    if (!isTouchDevice) {
+      window.addEventListener("wheel", handleWheel, { passive: false });
+      window.addEventListener("scroll", syncActiveIndex, { passive: true });
+    }
 
     return () => {
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("scroll", syncActiveIndex);
+      if (!isTouchDevice) {
+        window.removeEventListener("wheel", handleWheel);
+        window.removeEventListener("scroll", syncActiveIndex);
+      }
       html.style.scrollPaddingTop = prevScrollPadding;
       html.style.scrollSnapType = prevSnapType;
+      html.style.scrollBehavior = prevScrollBehavior;
     };
   }, []);
 

@@ -172,11 +172,13 @@ const PRISMS: FloatingPrism[] = [
 ];
 
 export function PlayWithoutLimitsHero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!section || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -185,15 +187,21 @@ export function PlayWithoutLimitsHero() {
     ).matches;
 
     let animId = 0;
+    let isVisible = true;
     let t = 0;
     let targetTiltX = 0;
     let targetTiltY = 0;
     let currentTiltX = 0;
     let currentTiltY = 0;
 
+    function getDpr() {
+      const cap = window.innerWidth < 768 ? 1.25 : 2;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    }
+
     function resize() {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
@@ -203,19 +211,20 @@ export function PlayWithoutLimitsHero() {
     window.addEventListener("resize", resize);
 
     function onPointerMove(e: PointerEvent) {
+      if (e.pointerType === "touch") return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       targetTiltY = nx * 0.28;
       targetTiltX = ny * 0.18;
     }
 
-    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     function render() {
       if (!canvas || !ctx) return;
       const w = canvas.width;
       const h = canvas.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
       const cx = w / 2;
       const cy = h * 0.56;
       const fov = Math.min(w, h) * 0.95;
@@ -365,8 +374,6 @@ export function PlayWithoutLimitsHero() {
           .sort((a, b) => b.avgZ - a.avgZ);
 
         ctx.save();
-        ctx.shadowColor = prism.glow;
-        ctx.shadowBlur = 14 * dpr;
 
         for (const face of faceList) {
           ctx.beginPath();
@@ -378,6 +385,12 @@ export function PlayWithoutLimitsHero() {
           ctx.closePath();
           ctx.fillStyle = prism.color;
           ctx.fill();
+          // Fast outer glow stroke without expensive mobile shadowBlur
+          ctx.globalAlpha = 0.24;
+          ctx.lineWidth = 4 * dpr;
+          ctx.strokeStyle = prism.glow;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
           ctx.lineWidth = 1.4 * dpr;
           ctx.strokeStyle = prism.glow;
           ctx.stroke();
@@ -385,7 +398,7 @@ export function PlayWithoutLimitsHero() {
         ctx.restore();
       }
 
-      if (!prefersReduced) {
+      if (!prefersReduced && isVisible) {
         t += 0.014;
         animId = requestAnimationFrame(render);
       }
@@ -393,8 +406,26 @@ export function PlayWithoutLimitsHero() {
 
     render();
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const next = entry.isIntersecting;
+          if (next !== isVisible) {
+            isVisible = next;
+            if (isVisible && !prefersReduced) {
+              cancelAnimationFrame(animId);
+              animId = requestAnimationFrame(render);
+            }
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(section);
+
     return () => {
       cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
     };
@@ -402,9 +433,10 @@ export function PlayWithoutLimitsHero() {
 
   return (
     <section
+      ref={sectionRef}
       data-snap-section
       aria-label="Octopus Games — Play Without Limits"
-      className="relative flex h-[calc(100vh-4.5rem)] min-h-[540px] snap-start snap-always flex-col items-center justify-center overflow-hidden bg-black"
+      className="relative flex h-[calc(100svh-4.5rem)] min-h-[520px] snap-start flex-col items-center justify-center overflow-hidden bg-black"
     >
       {/* Interactive 3D Polyhedron & Grid Canvas Backdrop */}
       <canvas
