@@ -810,7 +810,7 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
         return c * c * (3 - 2 * c);
       };
 
-      // Green pawn path: (4,8)->(4,7)->(4,6)->(5,6)->(5,5)->(5,3)->(5,1)->(5,0)
+      // Green pawn path: (4,8)->(4,7)->(4,6)->(5,6)->(5,4)->(5,2)->(5,0) (never crosses any wall)
       let gx = 4;
       let gy = 8;
       if (phase < 1) {
@@ -820,41 +820,48 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
       } else if (phase < 3) {
         gy = lerp(7, 6, ease(phase - 2));
       } else if (phase < 4) {
-        gy = 6; // Red places blocking wall
+        gy = 6; // Red places blocking horizontal wall h(3,5)
       } else if (phase < 5) {
-        gx = lerp(4, 5, ease(phase - 4)); // Green sidesteps right
+        gx = lerp(4, 5, ease(phase - 4)); // Green sidesteps right around wall
         gy = 6;
       } else if (phase < 6) {
         gx = 5;
-        gy = lerp(6, 4, ease(phase - 5));
+        gy = 6; // Green places horizontal wall h(3,1) blocking Red in cols 3..4
       } else if (phase < 7) {
         gx = 5;
-        gy = lerp(4, 2, ease(phase - 6));
-      } else if (phase < 8.5) {
+        gy = lerp(6, 4, ease(phase - 6));
+      } else if (phase < 8) {
         gx = 5;
-        gy = lerp(2, 0, ease((phase - 7) / 1.5));
+        gy = lerp(4, 2, ease(phase - 7));
+      } else if (phase < 9) {
+        gx = 5;
+        gy = lerp(2, 0, ease(phase - 8));
       } else {
         gx = 5;
         gy = 0;
       }
 
-      // Red pawn path: (4,0)->(4,1)->(4,2)->(3,2)->(3,4)
+      // Red pawn path: (4,0)->(4,1)->(3,1)->(2,1)->(2,3) (sidesteps around Green's h(3,1) wall, never crosses it)
       let rx = 4;
       let ry = 0;
       if (phase < 1) {
         ry = 0;
       } else if (phase < 2) {
         ry = lerp(0, 1, ease(phase - 1));
-      } else if (phase < 5.5) {
+      } else if (phase < 6) {
         ry = 1;
-      } else if (phase < 6.5) {
-        ry = lerp(1, 2, ease(phase - 5.5));
-      } else if (phase < 7.5) {
-        rx = lerp(4, 3, ease(phase - 6.5));
-        ry = 2;
+      } else if (phase < 7) {
+        rx = lerp(4, 3, ease(phase - 6));
+        ry = 1;
+      } else if (phase < 8) {
+        rx = lerp(3, 2, ease(phase - 7));
+        ry = 1;
+      } else if (phase < 9) {
+        rx = 2;
+        ry = lerp(1, 3, ease(phase - 8));
       } else {
-        rx = 3;
-        ry = lerp(2, 4, ease((phase - 7.5) / 1.5));
+        rx = 2;
+        ry = 3;
       }
 
       // Helper to draw a 2-cell glowing wall in the gap
@@ -892,16 +899,16 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
         c.restore();
       }
 
-      // Red horizontal wall appears at phase 3.2 between rows 5 and 6 across cols 3..4
+      // Red horizontal wall appears at phase 3.1 between rows 5 and 6 across cols 3..4
       drawWall(ctx, "h", 3, 5, "#ff4d3d", 3.1);
-      // Green horizontal wall appears at phase 5.0 blocking red's column 4 between rows 1 and 2
-      drawWall(ctx, "h", 4, 1, "#35f558", 4.9);
-      // Green vertical wall appears at phase 6.2
-      drawWall(ctx, "v", 3, 2, "#35f558", 6.1);
+      // Green horizontal wall appears at phase 5.0 blocking Red's cols 3..4 between rows 1 and 2 (col 5 stays open for Green!)
+      drawWall(ctx, "h", 3, 1, "#35f558", 5.0);
+      // Green vertical wall appears at phase 7.2 between cols 2 and 3 across rows 2..3
+      drawWall(ctx, "v", 2, 2, "#35f558", 7.2);
 
       // Wall indicator bars outside top-right (Red) and bottom-left (Green)
       const redUsed = phase >= 3.1 ? 1 : 0;
-      const greenUsed = (phase >= 4.9 ? 1 : 0) + (phase >= 6.1 ? 1 : 0);
+      const greenUsed = (phase >= 5.0 ? 1 : 0) + (phase >= 7.2 ? 1 : 0);
       const barW = Math.max(3.5 * dpr, boardSize * 0.015);
       const barH = Math.max(8 * dpr, boardSize * 0.036);
       const barGap = barW * 0.65;

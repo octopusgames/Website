@@ -158,6 +158,7 @@ export function OctaBlockInteractiveDemo() {
   const [greenWallsLeft, setGreenWallsLeft] = useState(10);
   const [redWallsLeft, setRedWallsLeft] = useState(10);
   const [mode, setMode] = useState<"move" | "h" | "v">("move");
+  const [hoverCell, setHoverCell] = useState<Coord | null>(null);
   const [winner, setWinner] = useState<"green" | "red" | null>(null);
   const [status, setStatus] = useState(
     "Your turn (Green): tap an adjacent tile to advance, or place a wall."
@@ -173,13 +174,15 @@ export function OctaBlockInteractiveDemo() {
     currRed: Coord,
     currRedWalls: number
   ) {
-    // Simple smart Red CPU: if Green is closer to goal and CPU has walls, try placing a blocking horizontal wall ahead of Green
+    // Smart Red CPU: only place a wall if it genuinely lengthens Green's shortest path
     const greenDist = shortestPathDist(nextGreen, 0, nextWalls);
     const redDist = shortestPathDist(currRed, 8, nextWalls);
 
-    if (currRedWalls > 0 && greenDist < redDist && nextGreen.r > 0) {
-      const candidateCols = [nextGreen.c, nextGreen.c - 1];
-      for (const wc of candidateCols) {
+    if (currRedWalls > 0 && greenDist <= redDist && nextGreen.r > 0) {
+      let bestWall: Wall | null = null;
+      let bestGain = 0;
+
+      for (const wc of [nextGreen.c, nextGreen.c - 1]) {
         const w: Wall = {
           orientation: "h",
           r: nextGreen.r - 1,
@@ -187,12 +190,19 @@ export function OctaBlockInteractiveDemo() {
           owner: "red",
         };
         if (canPlaceWall(w, nextWalls, nextGreen, currRed)) {
-          const updated = [...nextWalls, w];
-          setWalls(updated);
-          setRedWallsLeft(currRedWalls - 1);
-          setStatus("Rival placed a blocking wall. Your turn!");
-          return;
+          const newDist = shortestPathDist(nextGreen, 0, [...nextWalls, w]);
+          if (newDist - greenDist > bestGain) {
+            bestGain = newDist - greenDist;
+            bestWall = w;
+          }
         }
+      }
+
+      if (bestWall && bestGain >= 1) {
+        setWalls([...nextWalls, bestWall]);
+        setRedWallsLeft(currRedWalls - 1);
+        setStatus("Rival placed a blocking wall. Your turn!");
+        return;
       }
     }
 
@@ -274,6 +284,7 @@ export function OctaBlockInteractiveDemo() {
     setGreenWallsLeft(10);
     setRedWallsLeft(10);
     setMode("move");
+    setHoverCell(null);
     setWinner(null);
     setStatus("Match reset. Advance your green orb to the top row.");
   }
@@ -306,7 +317,10 @@ export function OctaBlockInteractiveDemo() {
       </div>
 
       {/* 9x9 Tactical Board */}
-      <div className="relative mx-auto mt-4 aspect-square w-full max-w-[330px] rounded-2xl bg-[#1b1d26] p-2.5">
+      <div
+        onMouseLeave={() => setHoverCell(null)}
+        className="relative mx-auto mt-4 aspect-square w-full max-w-[330px] rounded-2xl bg-[#1b1d26] p-2.5"
+      >
         <div className="grid h-full w-full grid-cols-9 gap-1">
           {Array.from({ length: 81 }).map((_, idx) => {
             const r = Math.floor(idx / 9);
@@ -325,6 +339,7 @@ export function OctaBlockInteractiveDemo() {
               <button
                 key={idx}
                 type="button"
+                onMouseEnter={() => setHoverCell({ r, c })}
                 onClick={() => handleCellClick(r, c)}
                 aria-label={`Row ${r + 1} Column ${c + 1}`}
                 className={`relative flex items-center justify-center rounded-[4px] transition-colors ${tileBg} ${
@@ -345,20 +360,19 @@ export function OctaBlockInteractiveDemo() {
           })}
         </div>
 
-        {/* Rendered Walls Overlay */}
+        {/* Rendered Walls Overlay — exact calc() aligned to grid-cols-9 gap-1 (8 gaps * 0.25rem = 2rem) */}
         <div className="pointer-events-none absolute inset-2.5">
           {walls.map((w, i) => {
-            const cellPct = 100 / 9;
             if (w.orientation === "h") {
               return (
                 <div
                   key={i}
                   style={{
-                    left: `${w.c * cellPct}%`,
-                    top: `${(w.r + 1) * cellPct}%`,
-                    width: `${cellPct * 2}%`,
+                    left: `calc(${w.c} * ((100% - 2rem) / 9 + 0.25rem))`,
+                    top: `calc(${w.r + 1} * ((100% - 2rem) / 9) + ${w.r} * 0.25rem + 0.125rem)`,
+                    width: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
                   }}
-                  className={`absolute h-1.5 -translate-y-1/2 rounded-full ${
+                  className={`absolute h-[5px] -translate-y-1/2 rounded-full ${
                     w.owner === "green"
                       ? "bg-[#35f558] shadow-[0_0_8px_#35f558]"
                       : "bg-[#ff4d3d] shadow-[0_0_8px_#ff4d3d]"
@@ -370,11 +384,11 @@ export function OctaBlockInteractiveDemo() {
               <div
                 key={i}
                 style={{
-                  left: `${(w.c + 1) * cellPct}%`,
-                  top: `${w.r * cellPct}%`,
-                  height: `${cellPct * 2}%`,
+                  left: `calc(${w.c + 1} * ((100% - 2rem) / 9) + ${w.c} * 0.25rem + 0.125rem)`,
+                  top: `calc(${w.r} * ((100% - 2rem) / 9 + 0.25rem))`,
+                  height: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
                 }}
-                className={`absolute w-1.5 -translate-x-1/2 rounded-full ${
+                className={`absolute w-[5px] -translate-x-1/2 rounded-full ${
                   w.owner === "green"
                     ? "bg-[#35f558] shadow-[0_0_8px_#35f558]"
                     : "bg-[#ff4d3d] shadow-[0_0_8px_#ff4d3d]"
@@ -382,6 +396,45 @@ export function OctaBlockInteractiveDemo() {
               />
             );
           })}
+
+          {/* Hover preview when placing a wall */}
+          {(mode === "h" || mode === "v") && hoverCell && !winner && (() => {
+            const anchorR = Math.min(7, hoverCell.r);
+            const anchorC = Math.min(7, hoverCell.c);
+            const previewWall: Wall = {
+              orientation: mode,
+              r: anchorR,
+              c: anchorC,
+              owner: "green",
+            };
+            const legal = canPlaceWall(previewWall, walls, greenPos, redPos);
+            const cls = legal
+              ? "bg-[#35f558]/60"
+              : "bg-rose-500/55";
+
+            if (mode === "h") {
+              return (
+                <div
+                  style={{
+                    left: `calc(${anchorC} * ((100% - 2rem) / 9 + 0.25rem))`,
+                    top: `calc(${anchorR + 1} * ((100% - 2rem) / 9) + ${anchorR} * 0.25rem + 0.125rem)`,
+                    width: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
+                  }}
+                  className={`absolute h-[5px] -translate-y-1/2 rounded-full ${cls}`}
+                />
+              );
+            }
+            return (
+              <div
+                style={{
+                  left: `calc(${anchorC + 1} * ((100% - 2rem) / 9) + ${anchorC} * 0.25rem + 0.125rem)`,
+                  top: `calc(${anchorR} * ((100% - 2rem) / 9 + 0.25rem))`,
+                  height: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
+                }}
+                className={`absolute w-[5px] -translate-x-1/2 rounded-full ${cls}`}
+              />
+            );
+          })()}
         </div>
       </div>
 
