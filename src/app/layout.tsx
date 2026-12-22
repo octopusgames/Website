@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description: STUDIO_INFO.description,
   keywords: [
     "Octopus Games",
-    "Color Sort Puzzle",
+    "Octa Color : Sort Puzzle",
     "ad-free mobile puzzle game",
     "water sort puzzle",
     "16+ puzzle game",

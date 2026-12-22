@@ -143,10 +143,10 @@ export default function CompanyPage() {
 
           <div className="mt-12 flex flex-wrap gap-4">
             <Link
-              href="/games/color-sort-puzzle"
+              href="/games/octa-color-sort-puzzle"
               className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-6 py-3 text-sm font-bold text-[#051016] transition-transform hover:scale-[1.02]"
             >
-              <span>Explore Color Sort Puzzle</span>
+              <span>Explore Octa Color : Sort Puzzle</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

@@ -23,7 +23,7 @@ export default function AboutPage() {
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             Octopus Games is an independent mobile game studio built around
             creativity, multi-arm precision, and craft—starting with our flagship
-            release, <strong className="text-white">Color Sort Puzzle</strong>.
+            release, <strong className="text-white">Octa Color : Sort Puzzle</strong>.
           </p>
         </div>
       </section>
@@ -41,7 +41,7 @@ export default function AboutPage() {
                   vessel silhouette, and interface detail.
                 </p>
                 <div className="mt-6 border-t border-white/[0.08] pt-5 font-mono text-xs text-cyan-300">
-                  Flagship Release: Color Sort Puzzle · 100% Ad-Free · 16+
+                  Flagship Release: Octa Color : Sort Puzzle · 100% Ad-Free · 16+
                 </div>
               </div>
             </div>
@@ -56,7 +56,7 @@ export default function AboutPage() {
                 path: build a single, deeply polished flagship puzzle title first.
               </p>
               <p className="text-base leading-relaxed text-slate-300">
-                In <strong className="text-white">Color Sort Puzzle</strong>,
+                In <strong className="text-white">Octa Color : Sort Puzzle</strong>,
                 that means obsessing over the details you actually feel during a
                 quiet 15-minute session: responsive liquid pouring physics,
                 multiple glass vessel shapes, crisp dark-mode legibility, and an
@@ -97,10 +97,10 @@ export default function AboutPage() {
 
           <div className="mt-14 flex flex-wrap gap-4">
             <Link
-              href="/games/color-sort-puzzle"
+              href="/games/octa-color-sort-puzzle"
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-teal-400 px-6 py-3 text-sm font-bold text-[#051016]"
             >
-              <span>See Color Sort Puzzle</span>
+              <span>See Octa Color : Sort Puzzle</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

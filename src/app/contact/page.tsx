@@ -5,7 +5,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Get in touch with ${STUDIO_INFO.name} for Color Sort Puzzle feedback, press inquiries, or studio partnerships.`,
+  description: `Get in touch with ${STUDIO_INFO.name} for Octa Color : Sort Puzzle feedback, press inquiries, or studio partnerships.`,
 };
 
 export default function ContactPage() {
@@ -20,7 +20,7 @@ export default function ContactPage() {
             Talk directly with the studio.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Whether you have level feedback for Color Sort Puzzle, press
+            Whether you have level feedback for Octa Color : Sort Puzzle, press
             questions, or a thoughtful partnership idea, we read every note.
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function ContactPage() {
                 Player Support & Feedback
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Questions, bug reports, or vessel & physics suggestions for Color Sort Puzzle.
+                Questions, bug reports, or vessel & physics suggestions for Octa Color : Sort Puzzle.
               </p>
               <a
                 href={`mailto:${STUDIO_INFO.supportEmail}`}

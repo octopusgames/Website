@@ -31,7 +31,7 @@ export const STUDIO_INFO = {
   shortName: "Octopus",
   tagline: "Play Without Limits — calm, ad-free mobile puzzle craft for 16+ players.",
   description:
-    "Octopus Games is an independent mobile game studio crafting tactile, focused puzzle experiences for players aged 16 and above—starting with our flagship release, Color Sort Puzzle.",
+    "Octopus Games is an independent mobile game studio crafting tactile, focused puzzle experiences for players aged 16 and above—starting with our flagship release, Octa Color : Sort Puzzle.",
   email: "octopusgames2026@gmail.com",
   pressEmail: "octopusgames2026@gmail.com",
   supportEmail: "octopusgames2026@gmail.com",
@@ -44,7 +44,7 @@ export const STUDIO_INFO = {
 
 export const NAV_LINKS: NavItem[] = [
   { label: "Company", href: "/company", description: "Studio standards, architecture & ad-free ethos" },
-  { label: "Games", href: "/games", description: "Flagship release: Color Sort Puzzle" },
+  { label: "Games", href: "/games", description: "Flagship release: Octa Color : Sort Puzzle" },
   { label: "About", href: "/about", description: "Our story, craft philosophy & 16+ focus" },
   { label: "Updates", href: "/updates", description: "Release notes & studio roadmap" },
   { label: "Contact", href: "/contact", description: "Feedback, press & partnerships" },
@@ -112,7 +112,7 @@ export const STUDIO_PILLARS: StudioPillar[] = [
     number: "04",
     title: "Depth Over Volume",
     description:
-      "Rather than flooding stores with dozens of prototypes, we pour all our craft into Color Sort Puzzle before greenlighting what comes next.",
+      "Rather than flooding stores with dozens of prototypes, we pour all our craft into Octa Color : Sort Puzzle before greenlighting what comes next.",
   },
 ];
 
@@ -121,7 +121,7 @@ export const STUDIO_UPDATES: StudioUpdate[] = [
     id: "csp-launch-prep",
     date: "December 2026",
     tag: "Flagship Title",
-    title: "Color Sort Puzzle — Vessel Silhouette & Liquid Physics Polish",
+    title: "Octa Color : Sort Puzzle — Vessel Silhouette & Liquid Physics Polish",
     summary:
       "Finalized four distinct vessel silhouettes—Classic Tubes, Apothecary Flasks, Crystal Decanters, and Bevelled Vials—paired with smooth tilt-and-pour fluid transitions.",
     status: "Live",
@@ -141,7 +141,7 @@ export const STUDIO_UPDATES: StudioUpdate[] = [
     tag: "Roadmap",
     title: "Post-Launch Level Packs & Next Tactile Puzzle R&D",
     summary:
-      "Expanding Color Sort Puzzle with curated challenge tiers while beginning early prototyping on our second standalone logic title.",
+      "Expanding Octa Color : Sort Puzzle with curated challenge tiers while beginning early prototyping on our second standalone logic title.",
     status: "In Progress",
   },
 ];

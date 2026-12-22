@@ -425,7 +425,264 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Color Sort Puzzle liquid pouring gameplay preview"
+      aria-label="Octa Color : Sort Puzzle liquid pouring gameplay preview"
+      className="absolute inset-0 h-full w-full"
+    />
+  );
+}
+
+type ArrowDir = "up" | "right" | "down" | "left";
+
+interface AnimatedArrowBlock {
+  row: number;
+  col: number;
+  dir: ArrowDir;
+  colorIdx: number;
+  clearOrder: number;
+}
+
+const ARROW_PUZZLE_BLOCKS: AnimatedArrowBlock[] = [
+  { row: 1, col: 3, dir: "right", colorIdx: 0, clearOrder: 0 },
+  { row: 1, col: 1, dir: "right", colorIdx: 2, clearOrder: 1 },
+  { row: 0, col: 1, dir: "down", colorIdx: 1, clearOrder: 2 },
+  { row: 0, col: 2, dir: "left", colorIdx: 3, clearOrder: 3 },
+  { row: 2, col: 2, dir: "up", colorIdx: 0, clearOrder: 4 },
+  { row: 2, col: 0, dir: "right", colorIdx: 2, clearOrder: 5 },
+];
+
+const DIR_VECTORS: Record<ArrowDir, { dx: number; dy: number; angle: number }> = {
+  right: { dx: 1, dy: 0, angle: 0 },
+  down: { dx: 0, dy: 1, angle: Math.PI / 2 },
+  left: { dx: -1, dy: 0, angle: Math.PI },
+  up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
+};
+
+/**
+ * Full-bleed 60fps directional-arrow clearing gameplay simulation for Octa Arrow : Sort Puzzle.
+ */
+function OctaArrowGameplayCanvas({ playing }: { playing: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const progressRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId = 0;
+
+    function getDpr() {
+      const cap = window.innerWidth < 768 ? 1.25 : 2;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    }
+
+    function resize() {
+      if (!canvas) return;
+      const dpr = getDpr();
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    function drawRoundedBox(
+      c: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number
+    ) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function renderFrame() {
+      if (!canvas || !ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = getDpr();
+
+      // Atmospheric dark violet/cyan stage backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, "#05070d");
+      bgGrad.addColorStop(0.5, "#0b1021");
+      bgGrad.addColorStop(1, "#100c24");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const bokeh = [
+        [w * 0.7, h * 0.3, w * 0.24, "rgba(139, 92, 246, 0.16)"],
+        [w * 0.56, h * 0.72, w * 0.2, "rgba(0, 216, 255, 0.14)"],
+        [w * 0.86, h * 0.7, w * 0.18, "rgba(16, 185, 129, 0.12)"],
+      ] as const;
+      for (const [bx, by, br, col] of bokeh) {
+        const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, col);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const isNarrow = w / dpr < 768;
+      const boardCenterX = isNarrow ? w * 0.5 : w * 0.67;
+      const boardCenterY = isNarrow ? h * 0.64 : h * 0.5;
+      const gridSize = Math.min(w * (isNarrow ? 0.76 : 0.42), h * 0.62, 390 * dpr);
+      const pad = gridSize * 0.08;
+      const inner = gridSize - pad * 2;
+      const cellGap = inner * 0.055;
+      const cellSize = (inner - cellGap * 3) / 4;
+
+      const boardLeft = boardCenterX - gridSize / 2;
+      const boardTop = boardCenterY - gridSize / 2;
+
+      // Board glass container
+      drawRoundedBox(ctx, boardLeft, boardTop, gridSize, gridSize, 22 * dpr);
+      ctx.fillStyle = "rgba(11, 17, 29, 0.82)";
+      ctx.fill();
+      ctx.lineWidth = 2 * dpr;
+      ctx.strokeStyle = "rgba(139, 92, 246, 0.35)";
+      ctx.stroke();
+
+      // Empty 4x4 grid slots
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const sx = boardLeft + pad + c * (cellSize + cellGap);
+          const sy = boardTop + pad + r * (cellSize + cellGap);
+          drawRoundedBox(ctx, sx, sy, cellSize, cellSize, 12 * dpr);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+          ctx.fill();
+          ctx.lineWidth = 1 * dpr;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+          ctx.stroke();
+        }
+      }
+
+      // 6 steps * 65 ticks + 70 ticks pause = 460 ticks per full clear loop
+      const t = progressRef.current;
+      const totalCycle = 460;
+      const localT = t % totalCycle;
+      const activeStepFloat = localT / 62;
+
+      // Clip sliding arrows cleanly around the board arena
+      for (const block of ARROW_PUZZLE_BLOCKS) {
+        const stepStart = block.clearOrder;
+        const rawProgress = Math.max(0, Math.min(1, activeStepFloat - stepStart));
+        const easeOut = 1 - Math.pow(1 - rawProgress, 3);
+        const isLaunching = rawProgress > 0 && rawProgress < 1;
+
+        if (rawProgress >= 1) continue;
+
+        const baseX = boardLeft + pad + block.col * (cellSize + cellGap);
+        const baseY = boardTop + pad + block.row * (cellSize + cellGap);
+        const vec = DIR_VECTORS[block.dir];
+        const travel = gridSize * 0.95 * easeOut;
+
+        const bx = baseX + vec.dx * travel;
+        const by = baseY + vec.dy * travel;
+        const alpha = rawProgress > 0.65 ? Math.max(0, 1 - (rawProgress - 0.65) / 0.35) : 1;
+
+        const pal = LIQUID_PALETTE[block.colorIdx % LIQUID_PALETTE.length];
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Motion trail streak while sliding
+        if (isLaunching) {
+          ctx.beginPath();
+          ctx.moveTo(baseX + cellSize / 2, baseY + cellSize / 2);
+          ctx.lineTo(bx + cellSize / 2, by + cellSize / 2);
+          ctx.strokeStyle = pal.fill;
+          ctx.lineWidth = cellSize * 0.28;
+          ctx.lineCap = "round";
+          ctx.globalAlpha = alpha * 0.25;
+          ctx.stroke();
+          ctx.globalAlpha = alpha;
+        }
+
+        // Tile body
+        const cx = bx + cellSize / 2;
+        const cy = by + cellSize / 2;
+        const pulse =
+          Math.floor(activeStepFloat) === block.clearOrder && rawProgress < 0.15
+            ? 1.06
+            : 1;
+
+        ctx.translate(cx, cy);
+        ctx.scale(pulse, pulse);
+
+        drawRoundedBox(ctx, -cellSize / 2, -cellSize / 2, cellSize, cellSize, 13 * dpr);
+        ctx.fillStyle = "rgba(18, 28, 46, 0.94)";
+        ctx.fill();
+
+        // Crisp colored border + fast outer glow
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.lineWidth = 5 * dpr;
+        ctx.strokeStyle = pal.fill;
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 2 * dpr;
+        ctx.strokeStyle = pal.highlight;
+        ctx.stroke();
+
+        // Directional arrow glyph inside tile
+        ctx.rotate(vec.angle);
+        const ar = cellSize * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(-ar * 0.9, 0);
+        ctx.lineTo(ar * 0.75, 0);
+        ctx.moveTo(ar * 0.2, -ar * 0.65);
+        ctx.lineTo(ar * 0.9, 0);
+        ctx.lineTo(ar * 0.2, ar * 0.65);
+        ctx.strokeStyle = pal.highlight;
+        ctx.lineWidth = 3.2 * dpr;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Celebratory board solved ring at end of sequence
+      if (localT > 370) {
+        const p = (localT - 370) / 90;
+        const ringAlpha = Math.max(0, 1 - p);
+        const r = gridSize * (0.42 + p * 0.22);
+        ctx.beginPath();
+        ctx.arc(boardCenterX, boardCenterY, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(139, 92, 246, ${ringAlpha * 0.65})`;
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.stroke();
+      }
+
+      if (playing) {
+        progressRef.current += 1.4;
+        animId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    renderFrame();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [playing]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-label="Octa Arrow : Sort Puzzle directional clearing gameplay preview"
       className="absolute inset-0 h-full w-full"
     />
   );
@@ -485,6 +742,8 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
           preload="metadata"
           className="absolute inset-0 h-full w-full object-cover"
         />
+      ) : game.previewVariant === "arrow" ? (
+        <OctaArrowGameplayCanvas playing={inView} />
       ) : (
         <ColorSortGameplayCanvas playing={inView} />
       )}
@@ -515,11 +774,28 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
 
           {/* Stylized Game Title Lockup */}
           <div className="mt-5 flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center gap-1 rounded-2xl border border-cyan-400/40 bg-[#08131f]/90 p-2 shadow-lg shadow-cyan-500/20 backdrop-blur-md">
-              <span className="h-8 w-2 rounded-full bg-cyan-400" />
-              <span className="h-6 w-2 self-end rounded-full bg-rose-400" />
-              <span className="h-8 w-2 rounded-full bg-violet-400" />
-            </div>
+            {game.previewVariant === "arrow" ? (
+              <div className="grid h-14 w-14 shrink-0 grid-cols-2 gap-1 rounded-2xl border border-violet-400/45 bg-[#0f0c24]/90 p-2 shadow-lg shadow-violet-500/20 backdrop-blur-md">
+                <span className="flex items-center justify-center rounded-md bg-cyan-400/20 text-xs font-bold text-cyan-300">
+                  →
+                </span>
+                <span className="flex items-center justify-center rounded-md bg-violet-400/25 text-xs font-bold text-violet-300">
+                  ↓
+                </span>
+                <span className="flex items-center justify-center rounded-md bg-rose-400/20 text-xs font-bold text-rose-300">
+                  ↑
+                </span>
+                <span className="flex items-center justify-center rounded-md bg-emerald-400/20 text-xs font-bold text-emerald-300">
+                  ←
+                </span>
+              </div>
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center gap-1 rounded-2xl border border-cyan-400/40 bg-[#08131f]/90 p-2 shadow-lg shadow-cyan-500/20 backdrop-blur-md">
+                <span className="h-8 w-2 rounded-full bg-cyan-400" />
+                <span className="h-6 w-2 self-end rounded-full bg-rose-400" />
+                <span className="h-8 w-2 rounded-full bg-violet-400" />
+              </div>
+            )}
             <div>
               <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300 uppercase">
                 {game.status}

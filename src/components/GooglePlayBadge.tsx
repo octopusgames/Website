@@ -8,7 +8,7 @@ interface GooglePlayBadgeProps {
 }
 
 export function GooglePlayBadge({
-  href = "/games/color-sort-puzzle",
+  href = "/games/octa-color-sort-puzzle",
   external = false,
   className = "",
 }: GooglePlayBadgeProps) {
@@ -68,7 +68,7 @@ export function GooglePlayBadge({
   return (
     <Link
       href={href}
-      aria-label="Get it on Google Play — Explore Color Sort Puzzle"
+      aria-label="Get it on Google Play — Explore Octa Color : Sort Puzzle"
       className="inline-block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
       {content}

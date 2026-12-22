@@ -4,7 +4,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: `Terms of Service governing the ${STUDIO_INFO.name} website and Color Sort Puzzle.`,
+  description: `Terms of Service governing the ${STUDIO_INFO.name} website and Octa Color : Sort Puzzle.`,
 };
 
 export default function TermsOfServicePage() {
@@ -31,7 +31,7 @@ export default function TermsOfServicePage() {
           </h2>
           <p className="mt-3">
             By accessing the {STUDIO_INFO.name} website or playing{" "}
-            <strong>Color Sort Puzzle</strong> and any future titles published
+            <strong>Octa Color : Sort Puzzle</strong> and any future titles published
             by {STUDIO_INFO.name}, you agree to be bound by these Terms of
             Service.
           </p>
@@ -54,8 +54,8 @@ export default function TermsOfServicePage() {
           </h2>
           <p className="mt-3">
             {STUDIO_INFO.name} grants you a personal, non-exclusive,
-            non-transferable license to play Color Sort Puzzle for personal
-            entertainment. Consistent with our studio charter, Color Sort Puzzle
+            non-transferable license to play Octa Color : Sort Puzzle for personal
+            entertainment. Consistent with our studio charter, Octa Color : Sort Puzzle
             is provided without third-party in-game advertising interruptions.
           </p>
         </section>
@@ -78,7 +78,7 @@ export default function TermsOfServicePage() {
             5. Updates & Availability
           </h2>
           <p className="mt-3">
-            We may update Color Sort Puzzle, platform support, or these Terms
+            We may update Octa Color : Sort Puzzle, platform support, or these Terms
             over time as we refine the game and expand our studio catalog.
           </p>
         </section>

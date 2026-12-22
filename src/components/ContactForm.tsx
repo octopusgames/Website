@@ -11,7 +11,8 @@ import {
 import { STUDIO_INFO } from "@/data/studio";
 
 const INQUIRY_TOPICS = [
-  "Player Feedback — Color Sort Puzzle",
+  "Player Feedback — Octa Color : Sort Puzzle",
+  "Player Feedback — Octa Arrow : Sort Puzzle",
   "Partnerships & Publishing",
   "Press & Media",
   "General Studio Inquiry",
@@ -304,7 +305,7 @@ export function ContactForm() {
           rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Share feedback on Color Sort Puzzle, ask about partnerships, or reach out to the studio..."
+          placeholder="Share feedback on Octa Color : Sort Puzzle, ask about partnerships, or reach out to the studio..."
           required
           className="mt-2 w-full rounded-xl border border-white/12 bg-[#06090d] px-4 py-3 text-sm text-white placeholder-slate-500 transition-colors focus:border-cyan-400 focus:outline-none"
         />

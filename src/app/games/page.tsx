@@ -26,7 +26,7 @@ export default function GamesCatalogPage() {
             Octopus Games Catalog
           </span>
           <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Focused craftsmanship, one flagship release at a time.
+            Focused craftsmanship, one thoughtful release at a time.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             We do not pad our catalog with rushed clones. Every release

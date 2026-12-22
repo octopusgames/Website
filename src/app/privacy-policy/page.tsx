@@ -5,7 +5,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `Privacy Policy for ${STUDIO_INFO.name} and Color Sort Puzzle—reflecting our zero ad-network architecture and 16+ audience policy.`,
+  description: `Privacy Policy for ${STUDIO_INFO.name} and Octa Color : Sort Puzzle—reflecting our zero ad-network architecture and 16+ audience policy.`,
 };
 
 export default function PrivacyPolicyPage() {
@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p className="mt-3">
             {STUDIO_INFO.name} builds calm, focused mobile puzzle experiences—beginning
-            with <strong>Color Sort Puzzle</strong>. Because our games are{" "}
+            with <strong>Octa Color : Sort Puzzle</strong>. Because our games are{" "}
             <strong>100% ad-free</strong>, we do not embed third-party ad
             networks, behavioral ad trackers, or cross-app advertising SDKs.
           </p>
@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
             2. Audience & Age Requirement (16+)
           </h2>
           <p className="mt-3">
-            Our website and games, including Color Sort Puzzle, are designed
+            Our website and games, including Octa Color : Sort Puzzle, are designed
             specifically for individuals aged <strong>16 and above</strong>. We
             do not knowingly market to or collect personal data from children
             under 16. If you believe someone under 16 has submitted personal

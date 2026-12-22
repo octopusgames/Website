@@ -6,7 +6,7 @@ import { FUTURE_CATALOG_SLOT } from "@/data/games";
 
 export const metadata: Metadata = {
   title: "Updates",
-  description: `Studio updates, Color Sort Puzzle milestones, and upcoming plans from ${STUDIO_INFO.name}.`,
+  description: `Studio updates, Octa Color : Sort Puzzle milestones, and upcoming plans from ${STUDIO_INFO.name}.`,
 };
 
 export default function UpdatesPage() {
@@ -21,7 +21,7 @@ export default function UpdatesPage() {
             Honest progress from an independent studio.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Follow our latest milestones for Color Sort Puzzle, platform polish
+            Follow our latest milestones for Octa Color : Sort Puzzle, platform polish
             on Android, and our measured approach to future puzzle releases.
           </p>
         </div>

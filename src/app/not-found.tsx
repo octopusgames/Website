@@ -14,7 +14,7 @@ export default function NotFound() {
       </h1>
       <p className="mt-3 max-w-md text-sm text-slate-400">
         The page you&apos;re looking for doesn&apos;t exist or has moved. Head
-        back to Octopus Games or jump straight into Color Sort Puzzle.
+        back to Octopus Games or jump straight into Octa Color : Sort Puzzle.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
@@ -25,10 +25,10 @@ export default function NotFound() {
           <span>Back Home</span>
         </Link>
         <Link
-          href="/games/color-sort-puzzle"
+          href="/games/octa-color-sort-puzzle"
           className="inline-flex items-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:bg-white/[0.07]"
         >
-          Color Sort Puzzle
+          Octa Color : Sort Puzzle
         </Link>
       </div>
     </div>

@@ -23,8 +23,9 @@ export interface GameEntry {
   subtitle: string;
   tagline: string;
   shortPitch: string;
-  status: "Flagship Release" | "Coming Soon";
+  status: "Flagship Release" | "New Release" | "Coming Soon";
   featured: boolean;
+  previewVariant: "liquid" | "arrow";
   genre: string;
   ageRating: string;
   monetization: string;
@@ -74,8 +75,8 @@ export const VESSEL_SHAPES: VesselShapeSpec[] = [
 
 export const GAMES_CATALOG: GameEntry[] = [
   {
-    slug: "color-sort-puzzle",
-    title: "Color Sort Puzzle",
+    slug: "octa-color-sort-puzzle",
+    title: "Octa Color : Sort Puzzle",
     subtitle: "Tactile Liquid Logic",
     tagline:
       "A calm, ad-free color water sorting puzzle built for players aged 16 and above.",
@@ -83,19 +84,20 @@ export const GAMES_CATALOG: GameEntry[] = [
       "The calm, oddly satisfying water sorting puzzle with smooth liquid physics, distinctive glass vessels, and 100% ad-free focus for 16+ players.",
     status: "Flagship Release",
     featured: true,
+    previewVariant: "liquid",
     genre: "Spatial Logic & Sorting Puzzle",
     ageRating: "16+",
     monetization: "100% Ad-Free",
     platforms: ["Android (Google Play)"],
     releaseWindow: "Flagship Launch Title",
-    // Drop an .mp4 recording in public/videos/color-sort-puzzle.mp4 and set videoUrl: "/videos/color-sort-puzzle.mp4" when ready
+    // Drop an .mp4 recording in public/videos/octa-color-sort-puzzle.mp4 and set videoUrl: "/videos/octa-color-sort-puzzle.mp4" when ready
     videoUrl: undefined,
     playStoreUrl: undefined,
     accentColor: "#00e5ff",
     heroSummary:
       "Sort layered chromatic liquids across distinctive glass vessels with fluid pouring physics, zero ad interruptions, and deliberate difficulty curves designed for focused 16+ players.",
     overview: [
-      "Color Sort Puzzle strips away the clutter of hyper-casual mobile apps—no flashing banners, no countdown pop-ups, and no forced video interruptions between levels.",
+      "Octa Color : Sort Puzzle strips away the clutter of hyper-casual mobile apps—no flashing banners, no countdown pop-ups, and no forced video interruptions between levels.",
       "Each board challenges you to separate mixed chromatic layers until every vessel holds a single pure hue. Smooth pouring physics, subtle meniscus settling, and unlockable glass vessel silhouettes turn quiet spatial reasoning into a genuinely tactile ritual.",
       "Designed specifically for an audience aged 16 and above, the interface favors dark-glass clarity, restrained typography, and thoughtful late-stage puzzles over noisy cartoon gimmicks.",
     ],
@@ -143,12 +145,12 @@ export const GAMES_CATALOG: GameEntry[] = [
     ],
     faqs: [
       {
-        question: "Is Color Sort Puzzle really 100% ad-free?",
+        question: "Is Octa Color : Sort Puzzle really 100% ad-free?",
         answer:
-          "Yes. Color Sort Puzzle contains zero banner ads, zero interstitial pop-ups, and zero third-party ad networks. Our goal is uninterrupted puzzle focus.",
+          "Yes. Octa Color : Sort Puzzle contains zero banner ads, zero interstitial pop-ups, and zero third-party ad networks. Our goal is uninterrupted puzzle focus.",
       },
       {
-        question: "Why is Color Sort Puzzle positioned for players 16+?",
+        question: "Why is Octa Color : Sort Puzzle positioned for players 16+?",
         answer:
           "Everything from our dark-glass visual language and restrained feedback to our analytical difficulty progression is tailored for older teens and adults rather than young children.",
       },
@@ -158,9 +160,100 @@ export const GAMES_CATALOG: GameEntry[] = [
           "Players can switch between multiple glass vessel silhouettes—such as Test Tubes, Apothecary Flasks, Crystal Decanters, and Bevelled Vials—giving each session a distinct tactile feel while keeping color layers crystal clear.",
       },
       {
-        question: "Which platforms is Color Sort Puzzle targeting?",
+        question: "Which platforms is Octa Color : Sort Puzzle targeting?",
         answer:
           "Our primary launch focus is Android via Google Play, engineered for crisp performance across a wide range of phones and tablets.",
+      },
+    ],
+  },
+  {
+    slug: "octa-arrow-sort-puzzle",
+    title: "Octa Arrow : Sort Puzzle",
+    subtitle: "Directional Flow Logic",
+    tagline:
+      "A calm, ad-free directional arrow sorting puzzle built for players aged 16 and above.",
+    shortPitch:
+      "The crisp, oddly satisfying directional arrow puzzle—clear tangled vector paths in the right order with zero ads for 16+ players.",
+    status: "New Release",
+    featured: false,
+    previewVariant: "arrow",
+    genre: "Directional Logic & Path Puzzle",
+    ageRating: "16+",
+    monetization: "100% Ad-Free",
+    platforms: ["Android (Google Play)"],
+    releaseWindow: "Second Studio Release",
+    // Drop an .mp4 recording in public/videos/octa-arrow-sort-puzzle.mp4 and set videoUrl: "/videos/octa-arrow-sort-puzzle.mp4" when ready
+    videoUrl: undefined,
+    playStoreUrl: undefined,
+    accentColor: "#8b5cf6",
+    heroSummary:
+      "Unravel interlocking directional arrow grids in exact sequence with crisp tactile motion, zero ad interruptions, and calm cognitive pacing for focused 16+ players.",
+    overview: [
+      "Octa Arrow : Sort Puzzle brings the same calm, uninterrupted craft of Octopus Games to a clean spatial-sequencing challenge.",
+      "Every board presents a cluster of directional vector blocks—each arrow can only glide off the grid when its forward lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
+      "Built exclusively for players aged 16 and above with zero ads and zero user data collection, every level stays sharp, legible, and deeply satisfying.",
+    ],
+    highlights: [
+      {
+        title: "Crisp Directional Glide Physics",
+        description:
+          "Every unblocked arrow launches cleanly along its vector lane with subtle trail glow and zero input lag.",
+      },
+      {
+        title: "Interlocking Path Sequences",
+        description:
+          "Carefully tuned board layouts escalate from clean 4x4 warm-ups to multi-layer directional knots.",
+      },
+      {
+        title: "100% Ad-Free Focus",
+        description:
+          "Zero forced banners, zero video breaks, and zero timers—solve every board at your own calm pace.",
+      },
+      {
+        title: "16+ Mature Visual Restraint",
+        description:
+          "High-contrast dark-glass geometry and refined jewel accents engineered for older teens and adults.",
+      },
+      {
+        title: "No User Data Taken",
+        description:
+          "Plays cleanly offline with zero tracking SDKs, zero account walls, and zero personal data collection.",
+      },
+      {
+        title: "Instant Undo & Clean Resets",
+        description:
+          "Test sequences freely, step back cleanly, and master multi-arrow clears without penalty screens.",
+      },
+    ],
+    vesselShapes: [],
+    technicalSpecs: [
+      { label: "Genre", value: "Directional Arrow Puzzle" },
+      { label: "Audience Focus", value: "16+ (Teens & Adults)" },
+      { label: "Advertisements", value: "None — 100% Ad-Free" },
+      { label: "User Data", value: "No User Data Taken" },
+      { label: "Primary Platform", value: "Android / Google Play" },
+      { label: "Session Style", value: "Calm, Offline-Friendly" },
+    ],
+    faqs: [
+      {
+        question: "How do you play Octa Arrow : Sort Puzzle?",
+        answer:
+          "Tap any arrow block whose forward path to the edge of the board is clear. Clearing one arrow opens lanes for others until the entire board is solved.",
+      },
+      {
+        question: "Is Octa Arrow : Sort Puzzle 100% ad-free?",
+        answer:
+          "Yes. Just like Octa Color : Sort Puzzle, it contains zero banner ads, zero video interruptions, and zero third-party ad networks.",
+      },
+      {
+        question: "Does Octa Arrow : Sort Puzzle collect user data?",
+        answer:
+          "No. No user data is taken, and puzzle progress stays locally on your device.",
+      },
+      {
+        question: "Which platforms is it built for?",
+        answer:
+          "Primary launch focus is Android via Google Play, tuned for responsive touch control and 60fps animations.",
       },
     ],
   },
@@ -170,7 +263,7 @@ export const FUTURE_CATALOG_SLOT = {
   label: "Future Releases",
   title: "Thoughtful Expansion Ahead",
   description:
-    "Octopus Games builds selectively. Once Color Sort Puzzle's launch community and post-release updates are thriving, future original puzzle titles will live right alongside it here.",
+    "Octopus Games builds selectively. Alongside Octa Color : Sort Puzzle and Octa Arrow : Sort Puzzle, future original puzzle titles will join this slate as they reach studio polish.",
 };
 
 export function getFeaturedGame(): GameEntry {

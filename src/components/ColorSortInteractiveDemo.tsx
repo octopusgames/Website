@@ -345,7 +345,7 @@ export function ColorSortInteractiveDemo({
           </div>
           {!compact && (
             <p className="mt-1.5 text-xs text-slate-400">
-              Try Color Sort Puzzle directly—switch vessel shapes and pour matching layers.
+              Try Octa Color : Sort Puzzle directly—switch vessel shapes and pour matching layers.
             </p>
           )}
         </div>
