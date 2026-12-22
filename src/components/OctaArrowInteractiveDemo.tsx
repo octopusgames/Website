@@ -1,134 +1,85 @@
 "use client";
 
 import React, { useState } from "react";
+import { CheckCircle2, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  CheckCircle2,
-  RotateCcw,
-  Sparkles,
-  Undo2,
-} from "lucide-react";
+  ARROW_GRID_SIZE,
+  ARROW_MAZE_PATHS,
+  DIR_STEP,
+  isArrowPathClear,
+  type PolylineArrowSpec,
+} from "@/data/arrowMaze";
 
-type Dir = "up" | "right" | "down" | "left";
-
-interface ArrowTile {
-  id: string;
-  row: number;
-  col: number;
-  dir: Dir;
-  tone: "cyan" | "coral" | "violet" | "emerald";
+function gridToSvg(gx: number, gy: number): [number, number] {
+  // 8x8 coordinates centered inside a 320x320 SVG viewBox with 28px padding
+  const pad = 28;
+  const step = (320 - pad * 2) / (ARROW_GRID_SIZE - 1);
+  return [pad + gx * step, pad + gy * step];
 }
 
-const INITIAL_TILES: ArrowTile[] = [
-  { id: "a1", row: 0, col: 1, dir: "down", tone: "coral" },
-  { id: "a2", row: 0, col: 2, dir: "left", tone: "emerald" },
-  { id: "a3", row: 1, col: 1, dir: "right", tone: "violet" },
-  { id: "a4", row: 1, col: 3, dir: "right", tone: "cyan" },
-  { id: "a5", row: 2, col: 0, dir: "right", tone: "violet" },
-  { id: "a6", row: 2, col: 2, dir: "up", tone: "cyan" },
-];
-
-const TONE_STYLES: Record<
-  ArrowTile["tone"],
-  { border: string; text: string; bg: string }
-> = {
-  cyan: {
-    border: "border-cyan-400/50 hover:border-cyan-300",
-    text: "text-cyan-300",
-    bg: "bg-cyan-400/12",
-  },
-  coral: {
-    border: "border-rose-400/50 hover:border-rose-300",
-    text: "text-rose-300",
-    bg: "bg-rose-400/12",
-  },
-  violet: {
-    border: "border-violet-400/50 hover:border-violet-300",
-    text: "text-violet-300",
-    bg: "bg-violet-400/12",
-  },
-  emerald: {
-    border: "border-emerald-400/50 hover:border-emerald-300",
-    text: "text-emerald-300",
-    bg: "bg-emerald-400/12",
-  },
-};
-
-function isLaneClear(tile: ArrowTile, tiles: ArrowTile[]): boolean {
-  const step =
-    tile.dir === "right"
-      ? { dr: 0, dc: 1 }
-      : tile.dir === "left"
-        ? { dr: 0, dc: -1 }
-        : tile.dir === "down"
-          ? { dr: 1, dc: 0 }
-          : { dr: -1, dc: 0 };
-
-  let r = tile.row + step.dr;
-  let c = tile.col + step.dc;
-
-  while (r >= 0 && r < 4 && c >= 0 && c < 4) {
-    if (tiles.some((other) => other.row === r && other.col === c)) {
-      return false;
-    }
-    r += step.dr;
-    c += step.dc;
-  }
-  return true;
+function buildPolylinePointsAttr(corners: Array<[number, number]>): string {
+  return corners
+    .map(([gx, gy]) => {
+      const [sx, sy] = gridToSvg(gx, gy);
+      return `${sx},${sy}`;
+    })
+    .join(" ");
 }
 
-function DirIcon({ dir }: { dir: Dir }) {
-  switch (dir) {
-    case "up":
-      return <ArrowUp className="h-6 w-6" />;
-    case "right":
-      return <ArrowRight className="h-6 w-6" />;
-    case "down":
-      return <ArrowDown className="h-6 w-6" />;
-    case "left":
-      return <ArrowLeft className="h-6 w-6" />;
-  }
+function ArrowHeadTriangle({
+  head,
+  dir,
+  color,
+}: {
+  head: [number, number];
+  dir: PolylineArrowSpec["dir"];
+  color: string;
+}) {
+  const [hx, hy] = gridToSvg(head[0], head[1]);
+  const deg = (DIR_STEP[dir].angle * 180) / Math.PI;
+  return (
+    <polygon
+      points="11,0 -6,-7.5 -3.5,0 -6,7.5"
+      fill={color}
+      transform={`translate(${hx}, ${hy}) rotate(${deg})`}
+    />
+  );
 }
 
 export function OctaArrowInteractiveDemo() {
-  const [tiles, setTiles] = useState<ArrowTile[]>(INITIAL_TILES);
-  const [history, setHistory] = useState<ArrowTile[][]>([]);
+  const [arrows, setArrows] = useState<PolylineArrowSpec[]>(ARROW_MAZE_PATHS);
+  const [history, setHistory] = useState<PolylineArrowSpec[][]>([]);
   const [blockedId, setBlockedId] = useState<string | null>(null);
   const [moves, setMoves] = useState(0);
   const [statusMessage, setStatusMessage] = useState(
-    "Tap an unblocked arrow block to slide it cleanly off the board."
+    "Tap any unblocked arrow path to slide it off the board."
   );
 
-  const solved = tiles.length === 0;
+  const solved = arrows.length === 0;
 
-  function handleTileClick(tile: ArrowTile) {
+  function handleArrowClick(arrow: PolylineArrowSpec) {
     if (solved) return;
 
-    if (!isLaneClear(tile, tiles)) {
-      setBlockedId(tile.id);
-      setStatusMessage("Path blocked! Clear the arrow ahead of it first.");
+    if (!isArrowPathClear(arrow, arrows)) {
+      setBlockedId(arrow.id);
+      setStatusMessage("Path blocked! Clear the arrow blocking its exit lane first.");
       window.setTimeout(() => {
-        setBlockedId((curr) => (curr === tile.id ? null : curr));
-      }, 350);
+        setBlockedId((curr) => (curr === arrow.id ? null : curr));
+      }, 360);
       return;
     }
 
-    const nextTiles = tiles.filter((t) => t.id !== tile.id);
-    setHistory((prev) => [...prev, tiles]);
-    setTiles(nextTiles);
+    const next = arrows.filter((a) => a.id !== arrow.id);
+    setHistory((prev) => [...prev, arrows]);
+    setArrows(next);
     setBlockedId(null);
     setMoves((m) => m + 1);
 
-    if (nextTiles.length === 0) {
-      setStatusMessage("Board cleared! Every directional path unlocked cleanly.");
+    if (next.length === 0) {
+      setStatusMessage("Maze cleared! Every interlocking path unlocked cleanly.");
     } else {
       setStatusMessage(
-        `${nextTiles.length} arrow ${
-          nextTiles.length === 1 ? "block" : "blocks"
-        } remaining.`
+        `${next.length} arrow ${next.length === 1 ? "path" : "paths"} remaining.`
       );
     }
   }
@@ -136,7 +87,7 @@ export function OctaArrowInteractiveDemo() {
   function handleUndo() {
     if (history.length === 0) return;
     const prev = history[history.length - 1];
-    setTiles(prev);
+    setArrows(prev);
     setHistory((h) => h.slice(0, -1));
     setBlockedId(null);
     setMoves((m) => Math.max(0, m - 1));
@@ -144,11 +95,11 @@ export function OctaArrowInteractiveDemo() {
   }
 
   function handleReset() {
-    setTiles(INITIAL_TILES);
+    setArrows(ARROW_MAZE_PATHS);
     setHistory([]);
     setBlockedId(null);
     setMoves(0);
-    setStatusMessage("Board reset. Tap any clear-lane arrow to begin.");
+    setStatusMessage("Maze reset. Tap any clear-path arrow to start.");
   }
 
   return (
@@ -170,7 +121,7 @@ export function OctaArrowInteractiveDemo() {
             </span>
           </div>
           <p className="mt-1.5 text-xs text-slate-400">
-            Try Octa Arrow : Sort Puzzle directly—clear every arrow block in sequence.
+            Try Octa Arrow : Sort Puzzle directly—clear tangled arrow paths in order.
           </p>
         </div>
 
@@ -200,45 +151,88 @@ export function OctaArrowInteractiveDemo() {
         </div>
       </div>
 
-      {/* 4x4 Interactive Grid */}
-      <div className="relative mt-6 flex items-center justify-center rounded-2xl border border-white/[0.06] bg-[#060911]/85 p-6">
-        <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
-          {Array.from({ length: 16 }).map((_, idx) => {
-            const row = Math.floor(idx / 4);
-            const col = idx % 4;
-            const tile = tiles.find((t) => t.row === row && t.col === col);
-
-            if (!tile) {
-              return (
-                <div
-                  key={idx}
-                  className="h-14 w-14 rounded-xl border border-white/[0.05] bg-white/[0.02] sm:h-16 sm:w-16"
-                />
-              );
-            }
-
-            const style = TONE_STYLES[tile.tone];
-            const isBlockedFlash = blockedId === tile.id;
-
+      {/* Polyline Arrow Maze Board (No square box grid) */}
+      <div className="relative mt-6 flex items-center justify-center rounded-2xl border border-white/[0.06] bg-[#060911]/90 p-4 sm:p-6">
+        <svg
+          viewBox="0 0 320 320"
+          className="h-72 w-72 select-none sm:h-80 sm:w-80"
+          role="img"
+          aria-label="Interactive Octa Arrow : Sort Puzzle board"
+        >
+          {/* Subtle node dots matching path spacing without square boxes */}
+          {Array.from({ length: 64 }).map((_, idx) => {
+            const gx = idx % 8;
+            const gy = Math.floor(idx / 8);
+            const [sx, sy] = gridToSvg(gx, gy);
             return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={() => handleTileClick(tile)}
-                aria-label={`Arrow block pointing ${tile.dir} at row ${row + 1} column ${col + 1}`}
-                className={`flex h-14 w-14 items-center justify-center rounded-xl border transition-all duration-200 sm:h-16 sm:w-16 ${
-                  style.bg
-                } ${style.border} ${style.text} ${
-                  isBlockedFlash
-                    ? "scale-95 border-rose-500 ring-2 ring-rose-500/40"
-                    : "hover:-translate-y-0.5 hover:scale-[1.03]"
-                } focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400`}
-              >
-                <DirIcon dir={tile.dir} />
-              </button>
+              <circle
+                key={idx}
+                cx={sx}
+                cy={sy}
+                r="1.4"
+                fill="rgba(255,255,255,0.08)"
+              />
             );
           })}
-        </div>
+
+          {arrows.map((arrow) => {
+            const pts = buildPolylinePointsAttr(arrow.corners);
+            const head = arrow.corners[arrow.corners.length - 1];
+            const isBlocked = blockedId === arrow.id;
+            const strokeColor = isBlocked ? "#fb7185" : arrow.color;
+
+            return (
+              <g
+                key={arrow.id}
+                onClick={() => handleArrowClick(arrow)}
+                role="button"
+                tabIndex={0}
+                aria-label={`Arrow path ${arrow.id} pointing ${arrow.dir}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleArrowClick(arrow);
+                  }
+                }}
+                className="cursor-pointer transition-opacity duration-150 hover:opacity-85 focus:outline-none"
+              >
+                {/* Wide invisible hit target for easy tapping */}
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke="transparent"
+                  strokeWidth="22"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Soft halo */}
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeOpacity={isBlocked ? 0.45 : 0.22}
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Crisp main bent arrow path */}
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth="7.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <ArrowHeadTriangle
+                  head={head}
+                  dir={arrow.dir}
+                  color={strokeColor}
+                />
+              </g>
+            );
+          })}
+        </svg>
       </div>
 
       <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">

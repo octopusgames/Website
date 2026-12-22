@@ -4,6 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
 import type { GameEntry } from "@/data/games";
+import {
+  ARROW_GRID_SIZE,
+  ARROW_MAZE_PATHS,
+  DIR_STEP,
+  sliceSlidingPolyline,
+} from "@/data/arrowMaze";
 import { GooglePlayBadge } from "./GooglePlayBadge";
 
 interface GameVideoShowcaseProps {
@@ -431,34 +437,8 @@ function ColorSortGameplayCanvas({ playing }: { playing: boolean }) {
   );
 }
 
-type ArrowDir = "up" | "right" | "down" | "left";
-
-interface AnimatedArrowBlock {
-  row: number;
-  col: number;
-  dir: ArrowDir;
-  colorIdx: number;
-  clearOrder: number;
-}
-
-const ARROW_PUZZLE_BLOCKS: AnimatedArrowBlock[] = [
-  { row: 1, col: 3, dir: "right", colorIdx: 0, clearOrder: 0 },
-  { row: 1, col: 1, dir: "right", colorIdx: 2, clearOrder: 1 },
-  { row: 0, col: 1, dir: "down", colorIdx: 1, clearOrder: 2 },
-  { row: 0, col: 2, dir: "left", colorIdx: 3, clearOrder: 3 },
-  { row: 2, col: 2, dir: "up", colorIdx: 0, clearOrder: 4 },
-  { row: 2, col: 0, dir: "right", colorIdx: 2, clearOrder: 5 },
-];
-
-const DIR_VECTORS: Record<ArrowDir, { dx: number; dy: number; angle: number }> = {
-  right: { dx: 1, dy: 0, angle: 0 },
-  down: { dx: 0, dy: 1, angle: Math.PI / 2 },
-  left: { dx: -1, dy: 0, angle: Math.PI },
-  up: { dx: 0, dy: -1, angle: -Math.PI / 2 },
-};
-
 /**
- * Full-bleed 60fps directional-arrow clearing gameplay simulation for Octa Arrow : Sort Puzzle.
+ * Full-bleed 60fps interlocking polyline arrow-maze gameplay simulation for Octa Arrow : Sort Puzzle.
  */
 function OctaArrowGameplayCanvas({ playing }: { playing: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -537,136 +517,112 @@ function OctaArrowGameplayCanvas({ playing }: { playing: boolean }) {
       const isNarrow = w / dpr < 768;
       const boardCenterX = isNarrow ? w * 0.5 : w * 0.67;
       const boardCenterY = isNarrow ? h * 0.64 : h * 0.5;
-      const gridSize = Math.min(w * (isNarrow ? 0.76 : 0.42), h * 0.62, 390 * dpr);
-      const pad = gridSize * 0.08;
-      const inner = gridSize - pad * 2;
-      const cellGap = inner * 0.055;
-      const cellSize = (inner - cellGap * 3) / 4;
+      const boardSize = Math.min(w * (isNarrow ? 0.78 : 0.44), h * 0.68, 420 * dpr);
+      const pad = boardSize * 0.095;
+      const step = (boardSize - pad * 2) / (ARROW_GRID_SIZE - 1);
+      const boardLeft = boardCenterX - boardSize / 2;
+      const boardTop = boardCenterY - boardSize / 2;
 
-      const boardLeft = boardCenterX - gridSize / 2;
-      const boardTop = boardCenterY - gridSize / 2;
-
-      // Board glass container
-      drawRoundedBox(ctx, boardLeft, boardTop, gridSize, gridSize, 22 * dpr);
-      ctx.fillStyle = "rgba(11, 17, 29, 0.82)";
+      // Subtle architectural frame (NO square grid boxes inside)
+      drawRoundedBox(ctx, boardLeft, boardTop, boardSize, boardSize, 24 * dpr);
+      ctx.fillStyle = "rgba(8, 12, 22, 0.78)";
       ctx.fill();
-      ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = "rgba(139, 92, 246, 0.35)";
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.strokeStyle = "rgba(139, 92, 246, 0.28)";
       ctx.stroke();
 
-      // Empty 4x4 grid slots
-      for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) {
-          const sx = boardLeft + pad + c * (cellSize + cellGap);
-          const sy = boardTop + pad + r * (cellSize + cellGap);
-          drawRoundedBox(ctx, sx, sy, cellSize, cellSize, 12 * dpr);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      // Faint alignment dots
+      ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+      for (let gy = 0; gy < ARROW_GRID_SIZE; gy++) {
+        for (let gx = 0; gx < ARROW_GRID_SIZE; gx++) {
+          ctx.beginPath();
+          ctx.arc(boardLeft + pad + gx * step, boardTop + pad + gy * step, 1.3 * dpr, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = 1 * dpr;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-          ctx.stroke();
         }
       }
 
-      // 6 steps * 65 ticks + 70 ticks pause = 460 ticks per full clear loop
+      // 12 paths * 34 ticks + 60 ticks pause = 468 ticks per full maze clear
       const t = progressRef.current;
-      const totalCycle = 460;
+      const ticksPerArrow = 34;
+      const totalCycle = ARROW_MAZE_PATHS.length * ticksPerArrow + 64;
       const localT = t % totalCycle;
-      const activeStepFloat = localT / 62;
+      const activeStepFloat = localT / ticksPerArrow;
 
-      // Clip sliding arrows cleanly around the board arena
-      for (const block of ARROW_PUZZLE_BLOCKS) {
-        const stepStart = block.clearOrder;
-        const rawProgress = Math.max(0, Math.min(1, activeStepFloat - stepStart));
-        const easeOut = 1 - Math.pow(1 - rawProgress, 3);
-        const isLaunching = rawProgress > 0 && rawProgress < 1;
+      const lineW = Math.max(5 * dpr, step * 0.34);
 
+      for (const arrow of ARROW_MAZE_PATHS) {
+        const rawProgress = Math.max(0, Math.min(1, activeStepFloat - arrow.demoOrder));
         if (rawProgress >= 1) continue;
 
-        const baseX = boardLeft + pad + block.col * (cellSize + cellGap);
-        const baseY = boardTop + pad + block.row * (cellSize + cellGap);
-        const vec = DIR_VECTORS[block.dir];
-        const travel = gridSize * 0.95 * easeOut;
+        const easeOut = 1 - Math.pow(1 - rawProgress, 2.6);
+        const offsetUnits = easeOut * 11;
+        const pts = sliceSlidingPolyline(arrow.corners, arrow.dir, offsetUnits, 12);
+        if (pts.length < 2) continue;
 
-        const bx = baseX + vec.dx * travel;
-        const by = baseY + vec.dy * travel;
-        const alpha = rawProgress > 0.65 ? Math.max(0, 1 - (rawProgress - 0.65) / 0.35) : 1;
-
-        const pal = LIQUID_PALETTE[block.colorIdx % LIQUID_PALETTE.length];
+        const alpha =
+          rawProgress > 0.65 ? Math.max(0, 1 - (rawProgress - 0.65) / 0.35) : 1;
 
         ctx.save();
         ctx.globalAlpha = alpha;
-
-        // Motion trail streak while sliding
-        if (isLaunching) {
-          ctx.beginPath();
-          ctx.moveTo(baseX + cellSize / 2, baseY + cellSize / 2);
-          ctx.lineTo(bx + cellSize / 2, by + cellSize / 2);
-          ctx.strokeStyle = pal.fill;
-          ctx.lineWidth = cellSize * 0.28;
-          ctx.lineCap = "round";
-          ctx.globalAlpha = alpha * 0.25;
-          ctx.stroke();
-          ctx.globalAlpha = alpha;
-        }
-
-        // Tile body
-        const cx = bx + cellSize / 2;
-        const cy = by + cellSize / 2;
-        const pulse =
-          Math.floor(activeStepFloat) === block.clearOrder && rawProgress < 0.15
-            ? 1.06
-            : 1;
-
-        ctx.translate(cx, cy);
-        ctx.scale(pulse, pulse);
-
-        drawRoundedBox(ctx, -cellSize / 2, -cellSize / 2, cellSize, cellSize, 13 * dpr);
-        ctx.fillStyle = "rgba(18, 28, 46, 0.94)";
-        ctx.fill();
-
-        // Crisp colored border + fast outer glow
-        ctx.globalAlpha = alpha * 0.28;
-        ctx.lineWidth = 5 * dpr;
-        ctx.strokeStyle = pal.fill;
-        ctx.stroke();
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = 2 * dpr;
-        ctx.strokeStyle = pal.highlight;
-        ctx.stroke();
-
-        // Directional arrow glyph inside tile
-        ctx.rotate(vec.angle);
-        const ar = cellSize * 0.26;
-        ctx.beginPath();
-        ctx.moveTo(-ar * 0.9, 0);
-        ctx.lineTo(ar * 0.75, 0);
-        ctx.moveTo(ar * 0.2, -ar * 0.65);
-        ctx.lineTo(ar * 0.9, 0);
-        ctx.lineTo(ar * 0.2, ar * 0.65);
-        ctx.strokeStyle = pal.highlight;
-        ctx.lineWidth = 3.2 * dpr;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+
+        // Trace polyline in screen space
+        ctx.beginPath();
+        pts.forEach(([gx, gy], idx) => {
+          const sx = boardLeft + pad + gx * step;
+          const sy = boardTop + pad + gy * step;
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+
+        // Soft outer glow stroke
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.strokeStyle = arrow.color;
+        ctx.lineWidth = lineW * 1.75;
         ctx.stroke();
+
+        // Main vibrant arrow path
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = arrow.color;
+        ctx.lineWidth = lineW;
+        ctx.stroke();
+
+        // Crisp arrowhead at tip
+        const [hxGrid, hyGrid] = pts[pts.length - 1];
+        const hx = boardLeft + pad + hxGrid * step;
+        const hy = boardTop + pad + hyGrid * step;
+        const tipSize = lineW * 1.25;
+
+        ctx.translate(hx, hy);
+        ctx.rotate(DIR_STEP[arrow.dir].angle);
+        ctx.beginPath();
+        ctx.moveTo(tipSize * 0.95, 0);
+        ctx.lineTo(-tipSize * 0.55, -tipSize * 0.72);
+        ctx.lineTo(-tipSize * 0.3, 0);
+        ctx.lineTo(-tipSize * 0.55, tipSize * 0.72);
+        ctx.closePath();
+        ctx.fillStyle = arrow.color;
+        ctx.fill();
 
         ctx.restore();
       }
 
       // Celebratory board solved ring at end of sequence
-      if (localT > 370) {
-        const p = (localT - 370) / 90;
+      if (localT > ARROW_MAZE_PATHS.length * ticksPerArrow) {
+        const p =
+          (localT - ARROW_MAZE_PATHS.length * ticksPerArrow) / 64;
         const ringAlpha = Math.max(0, 1 - p);
-        const r = gridSize * (0.42 + p * 0.22);
+        const r = boardSize * (0.36 + p * 0.2);
         ctx.beginPath();
         ctx.arc(boardCenterX, boardCenterY, r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(139, 92, 246, ${ringAlpha * 0.65})`;
+        ctx.strokeStyle = `rgba(0, 229, 255, ${ringAlpha * 0.65})`;
         ctx.lineWidth = 2.5 * dpr;
         ctx.stroke();
       }
 
       if (playing) {
-        progressRef.current += 1.4;
+        progressRef.current += 1.2;
         animId = requestAnimationFrame(renderFrame);
       }
     }
@@ -682,7 +638,7 @@ function OctaArrowGameplayCanvas({ playing }: { playing: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Octa Arrow : Sort Puzzle directional clearing gameplay preview"
+      aria-label="Octa Arrow : Sort Puzzle interlocking arrow maze gameplay preview"
       className="absolute inset-0 h-full w-full"
     />
   );
@@ -775,19 +731,27 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
           {/* Stylized Game Title Lockup */}
           <div className="mt-5 flex items-center gap-4">
             {game.previewVariant === "arrow" ? (
-              <div className="grid h-14 w-14 shrink-0 grid-cols-2 gap-1 rounded-2xl border border-violet-400/45 bg-[#0f0c24]/90 p-2 shadow-lg shadow-violet-500/20 backdrop-blur-md">
-                <span className="flex items-center justify-center rounded-md bg-cyan-400/20 text-xs font-bold text-cyan-300">
-                  →
-                </span>
-                <span className="flex items-center justify-center rounded-md bg-violet-400/25 text-xs font-bold text-violet-300">
-                  ↓
-                </span>
-                <span className="flex items-center justify-center rounded-md bg-rose-400/20 text-xs font-bold text-rose-300">
-                  ↑
-                </span>
-                <span className="flex items-center justify-center rounded-md bg-emerald-400/20 text-xs font-bold text-emerald-300">
-                  ←
-                </span>
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-violet-400/45 bg-[#0b0e1e]/90 p-2 shadow-lg shadow-violet-500/20 backdrop-blur-md">
+                <svg viewBox="0 0 36 36" className="h-9 w-9" aria-hidden="true">
+                  <polyline
+                    points="6,26 6,12 20,12"
+                    fill="none"
+                    stroke="#00d8ff"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <polygon points="25,12 18,8 18,16" fill="#00d8ff" />
+                  <polyline
+                    points="30,10 30,24 16,24"
+                    fill="none"
+                    stroke="#ff5c6c"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <polygon points="11,24 18,20 18,28" fill="#ff5c6c" />
+                </svg>
               </div>
             ) : (
               <div className="flex h-14 w-14 shrink-0 items-center justify-center gap-1 rounded-2xl border border-cyan-400/40 bg-[#08131f]/90 p-2 shadow-lg shadow-cyan-500/20 backdrop-blur-md">

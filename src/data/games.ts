@@ -187,22 +187,22 @@ export const GAMES_CATALOG: GameEntry[] = [
     playStoreUrl: undefined,
     accentColor: "#8b5cf6",
     heroSummary:
-      "Unravel interlocking directional arrow grids in exact sequence with crisp tactile motion, zero ad interruptions, and calm cognitive pacing for focused 16+ players.",
+      "Unravel interlocking directional arrow mazes in exact sequence with crisp tactile motion, zero ad interruptions, and calm cognitive pacing for focused 16+ players.",
     overview: [
       "Octa Arrow : Sort Puzzle brings the same calm, uninterrupted craft of Octopus Games to a clean spatial-sequencing challenge.",
-      "Every board presents a cluster of directional vector blocks—each arrow can only glide off the grid when its forward lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
+      "Every board presents a tangled web of bent directional arrow paths—each path can only glide out of the maze when its forward exit lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
       "Built exclusively for players aged 16 and above with zero ads and zero user data collection, every level stays sharp, legible, and deeply satisfying.",
     ],
     highlights: [
       {
-        title: "Crisp Directional Glide Physics",
+        title: "Crisp Path-Gliding Physics",
         description:
-          "Every unblocked arrow launches cleanly along its vector lane with subtle trail glow and zero input lag.",
+          "Every unblocked arrow snakes smoothly around its bends and launches cleanly off the board with zero input lag.",
       },
       {
-        title: "Interlocking Path Sequences",
+        title: "Interlocking Arrow Mazes",
         description:
-          "Carefully tuned board layouts escalate from clean 4x4 warm-ups to multi-layer directional knots.",
+          "Carefully tuned path layouts escalate from compact starter mazes to dense, multi-color directional knots.",
       },
       {
         title: "100% Ad-Free Focus",
@@ -238,7 +238,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       {
         question: "How do you play Octa Arrow : Sort Puzzle?",
         answer:
-          "Tap any arrow block whose forward path to the edge of the board is clear. Clearing one arrow opens lanes for others until the entire board is solved.",
+          "Tap any arrow path whose forward exit lane to the edge of the maze is clear. Clearing one path opens lanes for others until the entire board is solved.",
       },
       {
         question: "Is Octa Arrow : Sort Puzzle 100% ad-free?",
