@@ -798,87 +798,130 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
         }
       }
 
-      // Animation cycle: 10 tactical phases across ~500 ticks
+      // Calm turn-by-turn animation: strictly ONE 1-tile move or ONE wall placement per turn
+      // 17 discrete turns * 72 ticks + 76 ticks pause = 1300 ticks
       const t = progressRef.current;
-      const totalCycle = 520;
+      const ticksPerTurn = 72;
+      const numTurns = 17;
+      const totalCycle = numTurns * ticksPerTurn + 76;
       const local = t % totalCycle;
-      const phase = local / 52; // 0..10
+      const turnIdx = Math.floor(local / ticksPerTurn);
+      const turnFrac = (local % ticksPerTurn) / ticksPerTurn;
+      // Move during first 62% of turn, rest calmly for 38% so every move reads clearly
+      const moveP = Math.min(1, turnFrac / 0.62);
+      const ease = (p: number) => p * p * (3 - 2 * p);
+      const lerp = (a: number, b: number, p: number) => a + (b - a) * ease(p);
 
-      const lerp = (a: number, b: number, p: number) => a + (b - a) * Math.max(0, Math.min(1, p));
-      const ease = (p: number) => {
-        const c = Math.max(0, Math.min(1, p));
-        return c * c * (3 - 2 * c);
-      };
+      // Step-by-step sequence:
+      // 0: Green (4,8)->(4,7)
+      // 1: Red   (4,0)->(4,1)
+      // 2: Green (4,7)->(4,6)
+      // 3: Red   places h(3,5)
+      // 4: Green (4,6)->(5,6)
+      // 5: Red   (4,1)->(4,2)
+      // 6: Green places h(3,2)
+      // 7: Red   (4,2)->(3,2)
+      // 8: Green (5,6)->(5,5)
+      // 9: Red   (3,2)->(2,2)
+      // 10: Green (5,5)->(5,4)
+      // 11: Red   (2,2)->(2,3)
+      // 12: Green (5,4)->(5,3)
+      // 13: Red   places h(4,2)
+      // 14: Green (5,3)->(6,3)
+      // 15: Red   (2,3)->(2,4)
+      // 16: Green (6,3)->(6,2) -> wait let's keep Green reaching top cleanly at 16?
+      // Actually let's place Red wall at (5,2) only if needed or let Green reach (6,0) smoothly 1 step per turn:
+      // Let's trace 0..16:
+      // 0: G (4,8)->(4,7)
+      // 1: R (4,0)->(4,1)
+      // 2: G (4,7)->(4,6)
+      // 3: R wall h(3,5)
+      // 4: G (4,6)->(5,6)
+      // 5: R (4,1)->(4,2)
+      // 6: G wall h(3,2)
+      // 7: R (4,2)->(3,2)
+      // 8: G (5,6)->(5,5)
+      // 9: R (3,2)->(2,2)
+      // 10: G (5,5)->(5,4)
+      // 11: R (2,2)->(2,3)
+      // 12: G (5,4)->(5,3)
+      // 13: R (2,3)->(2,4)
+      // 14: G (5,3)->(5,2)
+      // 15: R (2,4)->(2,5)
+      // 16: G (5,2)->(5,1)
+      // 17: R (2,5)->(2,6)
+      // 18: G (5,1)->(5,0) -> WIN!
+      const greenSteps: Array<[number, number]> = [
+        [4, 8], // start
+        [4, 7], // after turn 0
+        [4, 7], // after turn 1 (R)
+        [4, 6], // after turn 2
+        [4, 6], // after turn 3 (R wall)
+        [5, 6], // after turn 4
+        [5, 6], // after turn 5 (R)
+        [5, 6], // after turn 6 (G wall)
+        [5, 6], // after turn 7 (R)
+        [5, 5], // after turn 8
+        [5, 5], // after turn 9 (R)
+        [5, 4], // after turn 10
+        [5, 4], // after turn 11 (R)
+        [5, 3], // after turn 12
+        [5, 3], // after turn 13 (R)
+        [5, 2], // after turn 14
+        [5, 2], // after turn 15 (R)
+        [5, 1], // after turn 16
+        [5, 1], // after turn 17 (R)
+        [5, 0], // after turn 18 (WIN)
+      ];
 
-      // Green pawn path: (4,8)->(4,7)->(4,6)->(5,6)->(5,4)->(5,2)->(5,0) (never crosses any wall)
-      let gx = 4;
-      let gy = 8;
-      if (phase < 1) {
-        gy = lerp(8, 7, ease(phase));
-      } else if (phase < 2) {
-        gy = 7;
-      } else if (phase < 3) {
-        gy = lerp(7, 6, ease(phase - 2));
-      } else if (phase < 4) {
-        gy = 6; // Red places blocking horizontal wall h(3,5)
-      } else if (phase < 5) {
-        gx = lerp(4, 5, ease(phase - 4)); // Green sidesteps right around wall
-        gy = 6;
-      } else if (phase < 6) {
-        gx = 5;
-        gy = 6; // Green places horizontal wall h(3,1) blocking Red in cols 3..4
-      } else if (phase < 7) {
-        gx = 5;
-        gy = lerp(6, 4, ease(phase - 6));
-      } else if (phase < 8) {
-        gx = 5;
-        gy = lerp(4, 2, ease(phase - 7));
-      } else if (phase < 9) {
-        gx = 5;
-        gy = lerp(2, 0, ease(phase - 8));
-      } else {
-        gx = 5;
-        gy = 0;
-      }
+      const redSteps: Array<[number, number]> = [
+        [4, 0], // start
+        [4, 0], // after turn 0 (G)
+        [4, 1], // after turn 1
+        [4, 1], // after turn 2 (G)
+        [4, 1], // after turn 3 (R wall)
+        [4, 1], // after turn 4 (G)
+        [4, 2], // after turn 5
+        [4, 2], // after turn 6 (G wall)
+        [3, 2], // after turn 7
+        [3, 2], // after turn 8 (G)
+        [2, 2], // after turn 9
+        [2, 2], // after turn 10 (G)
+        [2, 3], // after turn 11
+        [2, 3], // after turn 12 (G)
+        [2, 4], // after turn 13
+        [2, 4], // after turn 14 (G)
+        [2, 5], // after turn 15
+        [2, 5], // after turn 16 (G)
+        [2, 6], // after turn 17
+        [2, 6], // after turn 18 (G wins)
+      ];
 
-      // Red pawn path: (4,0)->(4,1)->(3,1)->(2,1)->(2,3) (sidesteps around Green's h(3,1) wall, never crosses it)
-      let rx = 4;
-      let ry = 0;
-      if (phase < 1) {
-        ry = 0;
-      } else if (phase < 2) {
-        ry = lerp(0, 1, ease(phase - 1));
-      } else if (phase < 6) {
-        ry = 1;
-      } else if (phase < 7) {
-        rx = lerp(4, 3, ease(phase - 6));
-        ry = 1;
-      } else if (phase < 8) {
-        rx = lerp(3, 2, ease(phase - 7));
-        ry = 1;
-      } else if (phase < 9) {
-        rx = 2;
-        ry = lerp(1, 3, ease(phase - 8));
-      } else {
-        rx = 2;
-        ry = 3;
-      }
+      const maxIdx = greenSteps.length - 1;
+      const currIdx = Math.min(maxIdx, turnIdx);
+      const nextIdx = Math.min(maxIdx, turnIdx + 1);
 
-      // Helper to draw a 2-cell glowing wall in the gap
+      const gx = lerp(greenSteps[currIdx][0], greenSteps[nextIdx][0], moveP);
+      const gy = lerp(greenSteps[currIdx][1], greenSteps[nextIdx][1], moveP);
+      const rx = lerp(redSteps[currIdx][0], redSteps[nextIdx][0], moveP);
+      const ry = lerp(redSteps[currIdx][1], redSteps[nextIdx][1], moveP);
+
+      // Helper to draw a 2-cell glowing wall strictly inside the tile gap
       function drawWall(
         c: CanvasRenderingContext2D,
         orientation: "h" | "v",
         col: number,
         row: number,
         color: string,
-        appearPhase: number
+        appearTurn: number
       ) {
-        const p = Math.max(0, Math.min(1, (phase - appearPhase) * 2.2));
-        if (p <= 0) return;
+        if (turnIdx < appearTurn) return;
+        const p =
+          turnIdx === appearTurn ? Math.min(1, turnFrac * 2.2) : 1;
 
         c.save();
         c.globalAlpha = p;
-        const thickness = Math.max(4 * dpr, gap * 1.45);
+        const thickness = Math.max(4 * dpr, gap * 1.1);
         const span = cell * 2 + gap;
 
         if (orientation === "h") {
@@ -893,35 +936,31 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
 
         c.fillStyle = color;
         c.fill();
-        c.lineWidth = 1.2 * dpr;
+        c.lineWidth = 1.1 * dpr;
         c.strokeStyle = "rgba(255,255,255,0.45)";
         c.stroke();
         c.restore();
       }
 
-      // Red horizontal wall appears at phase 3.1 between rows 5 and 6 across cols 3..4
-      drawWall(ctx, "h", 3, 5, "#ff4d3d", 3.1);
-      // Green horizontal wall appears at phase 5.0 blocking Red's cols 3..4 between rows 1 and 2 (col 5 stays open for Green!)
-      drawWall(ctx, "h", 3, 1, "#35f558", 5.0);
-      // Green vertical wall appears at phase 7.2 between cols 2 and 3 across rows 2..3
-      drawWall(ctx, "v", 2, 2, "#35f558", 7.2);
+      // Red places horizontal wall h(3, 5) on Turn 3
+      drawWall(ctx, "h", 3, 5, "#ff4d3d", 3);
+      // Green places horizontal wall h(3, 2) on Turn 6 (blocking Red in cols 3..4; col 5 stays open for Green!)
+      drawWall(ctx, "h", 3, 2, "#35f558", 6);
 
       // Wall indicator bars outside top-right (Red) and bottom-left (Green)
-      const redUsed = phase >= 3.1 ? 1 : 0;
-      const greenUsed = (phase >= 5.0 ? 1 : 0) + (phase >= 7.2 ? 1 : 0);
+      const redUsed = turnIdx >= 3 ? 1 : 0;
+      const greenUsed = turnIdx >= 6 ? 1 : 0;
       const barW = Math.max(3.5 * dpr, boardSize * 0.015);
       const barH = Math.max(8 * dpr, boardSize * 0.036);
       const barGap = barW * 0.65;
 
       for (let i = 0; i < 10; i++) {
-        // Top-right Red bars
         const rbx = left + boardSize - (10 - i) * (barW + barGap);
         const rby = top - barH - 8 * dpr;
         drawRoundedBox(ctx, rbx, rby, barW, barH, barW / 2);
         ctx.fillStyle = i < 10 - redUsed ? "#ff4d3d" : "rgba(255,255,255,0.1)";
         ctx.fill();
 
-        // Bottom-left Green bars
         const gbx = left + i * (barW + barGap);
         const gby = top + boardSize + 8 * dpr;
         drawRoundedBox(ctx, gbx, gby, barW, barH, barW / 2);
@@ -938,9 +977,9 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
       const greenCy = top + pad + gy * (cell + gap) + cell / 2;
       drawPawn(ctx, greenCx, greenCy, cell * 0.36, "#34f558", "#b3ffbf", dpr);
 
-      // Goal reached pulse when green hits top row
-      if (phase > 8.5) {
-        const p = (phase - 8.5) / 1.5;
+      // Goal reached pulse when green hits top row (turn >= 18)
+      if (turnIdx >= 18) {
+        const p = Math.min(1, (local - 18 * ticksPerTurn) / (ticksPerTurn + 76));
         ctx.beginPath();
         ctx.arc(greenCx, greenCy, cell * (0.45 + p * 0.9), 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(52, 245, 88, ${Math.max(0, 1 - p) * 0.75})`;
@@ -949,7 +988,7 @@ function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
       }
 
       if (playing) {
-        progressRef.current += 1.2;
+        progressRef.current += 0.75;
         animId = requestAnimationFrame(renderFrame);
       }
     }

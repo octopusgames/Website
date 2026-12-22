@@ -18,6 +18,21 @@ interface Wall {
 
 const GRID = 9;
 
+// Exact SVG board geometry (0..360) so tiles, circles, and wall gaps align 100% everywhere
+const SVG_SIZE = 360;
+const PAD = 10;
+const GAP = 5;
+const CELL = (SVG_SIZE - PAD * 2 - GAP * (GRID - 1)) / GRID;
+const STEP = CELL + GAP;
+
+function cellX(c: number): number {
+  return PAD + c * STEP;
+}
+
+function cellY(r: number): number {
+  return PAD + r * STEP;
+}
+
 function isBlockedStep(
   r1: number,
   c1: number,
@@ -28,7 +43,6 @@ function isBlockedStep(
   if (r2 < 0 || r2 >= GRID || c2 < 0 || c2 >= GRID) return true;
   if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return true;
 
-  // Moving vertically between r1 and r2 in column c1
   if (c1 === c2) {
     const topRow = Math.min(r1, r2);
     return walls.some(
@@ -39,7 +53,6 @@ function isBlockedStep(
     );
   }
 
-  // Moving horizontally between c1 and c2 in row r1
   const leftCol = Math.min(c1, c2);
   return walls.some(
     (w) =>
@@ -49,11 +62,7 @@ function isBlockedStep(
   );
 }
 
-function getValidMoves(
-  pos: Coord,
-  other: Coord,
-  walls: Wall[]
-): Coord[] {
+function getValidMoves(pos: Coord, other: Coord, walls: Wall[]): Coord[] {
   const dirs = [
     { dr: -1, dc: 0 },
     { dr: 1, dc: 0 },
@@ -68,7 +77,6 @@ function getValidMoves(
     if (isBlockedStep(pos.r, pos.c, nr, nc, walls)) continue;
 
     if (nr === other.r && nc === other.c) {
-      // Jump over opponent if clear behind
       const jr = nr + dr;
       const jc = nc + dc;
       if (!isBlockedStep(nr, nc, jr, jc, walls)) {
@@ -151,6 +159,56 @@ function canPlaceWall(
   );
 }
 
+function SvgWall({
+  wall,
+  preview = false,
+  legal = true,
+}: {
+  wall: Wall;
+  preview?: boolean;
+  legal?: boolean;
+}) {
+  const fill = preview
+    ? legal
+      ? "rgba(53, 245, 88, 0.55)"
+      : "rgba(244, 63, 94, 0.6)"
+    : wall.owner === "green"
+      ? "#35f558"
+      : "#ff4d3d";
+
+  if (wall.orientation === "h") {
+    const x = cellX(wall.c);
+    const y = cellY(wall.r) + CELL;
+    const width = CELL * 2 + GAP;
+    const height = GAP;
+    return (
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={height / 2}
+        fill={fill}
+      />
+    );
+  }
+
+  const x = cellX(wall.c) + CELL;
+  const y = cellY(wall.r);
+  const width = GAP;
+  const height = CELL * 2 + GAP;
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rx={width / 2}
+      fill={fill}
+    />
+  );
+}
+
 export function OctaBlockInteractiveDemo() {
   const [greenPos, setGreenPos] = useState<Coord>({ r: 8, c: 4 });
   const [redPos, setRedPos] = useState<Coord>({ r: 0, c: 4 });
@@ -164,9 +222,7 @@ export function OctaBlockInteractiveDemo() {
     "Your turn (Green): tap an adjacent tile to advance, or place a wall."
   );
 
-  const validMoves = winner
-    ? []
-    : getValidMoves(greenPos, redPos, walls);
+  const validMoves = winner ? [] : getValidMoves(greenPos, redPos, walls);
 
   function runCpuTurn(
     nextGreen: Coord,
@@ -174,7 +230,6 @@ export function OctaBlockInteractiveDemo() {
     currRed: Coord,
     currRedWalls: number
   ) {
-    // Smart Red CPU: only place a wall if it genuinely lengthens Green's shortest path
     const greenDist = shortestPathDist(nextGreen, 0, nextWalls);
     const redDist = shortestPathDist(currRed, 8, nextWalls);
 
@@ -206,7 +261,6 @@ export function OctaBlockInteractiveDemo() {
       }
     }
 
-    // Otherwise advance Red along shortest path toward bottom row (r = 8)
     const redMoves = getValidMoves(currRed, nextGreen, nextWalls);
     let bestMove = redMoves[0];
     let bestScore = Infinity;
@@ -249,7 +303,6 @@ export function OctaBlockInteractiveDemo() {
       return;
     }
 
-    // Wall placement mode ("h" or "v")
     if (greenWallsLeft <= 0) {
       setStatus("No walls left — switch to Move to advance your orb.");
       setMode("move");
@@ -274,6 +327,7 @@ export function OctaBlockInteractiveDemo() {
     setWalls(nextWalls);
     setGreenWallsLeft((w) => w - 1);
     setMode("move");
+    setHoverCell(null);
     runCpuTurn(greenPos, nextWalls, redPos, redWallsLeft);
   }
 
@@ -288,6 +342,16 @@ export function OctaBlockInteractiveDemo() {
     setWinner(null);
     setStatus("Match reset. Advance your green orb to the top row.");
   }
+
+  const previewWall: Wall | null =
+    (mode === "h" || mode === "v") && hoverCell && !winner
+      ? {
+          orientation: mode,
+          r: Math.min(7, hoverCell.r),
+          c: Math.min(7, hoverCell.c),
+          owner: "green",
+        }
+      : null;
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#14151c] p-5 shadow-2xl shadow-black/60 sm:p-6">
@@ -304,7 +368,10 @@ export function OctaBlockInteractiveDemo() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1" aria-label={`Rival walls left: ${redWallsLeft}`}>
+        <div
+          className="flex items-center gap-1"
+          aria-label={`Rival walls left: ${redWallsLeft}`}
+        >
           {Array.from({ length: 10 }).map((_, i) => (
             <span
               key={i}
@@ -316,132 +383,117 @@ export function OctaBlockInteractiveDemo() {
         </div>
       </div>
 
-      {/* 9x9 Tactical Board */}
-      <div
-        onMouseLeave={() => setHoverCell(null)}
-        className="relative mx-auto mt-4 aspect-square w-full max-w-[330px] rounded-2xl bg-[#1b1d26] p-2.5"
-      >
-        <div className="grid h-full w-full grid-cols-9 gap-1">
+      {/* Pixel-perfect 9x9 SVG Board */}
+      <div className="mx-auto mt-4 w-full max-w-[340px]">
+        <svg
+          viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
+          onMouseLeave={() => setHoverCell(null)}
+          className="aspect-square w-full select-none rounded-2xl bg-[#1b1d26]"
+          role="img"
+          aria-label="Octa Block : Board Game 9x9 interactive board"
+        >
+          <defs>
+            <radialGradient id="redOrbGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#ff9a8a" />
+              <stop offset="65%" stopColor="#ff4b3a" />
+              <stop offset="100%" stopColor="#7f1d1d" />
+            </radialGradient>
+            <radialGradient id="greenOrbGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#b3ffbf" />
+              <stop offset="65%" stopColor="#34f558" />
+              <stop offset="100%" stopColor="#14532d" />
+            </radialGradient>
+          </defs>
+
+          {/* 9x9 Square Tiles */}
           {Array.from({ length: 81 }).map((_, idx) => {
             const r = Math.floor(idx / 9);
             const c = idx % 9;
-            const isGreen = greenPos.r === r && greenPos.c === c;
-            const isRed = redPos.r === r && redPos.c === c;
+            const x = cellX(c);
+            const y = cellY(r);
             const isValidMove =
               mode === "move" &&
               validMoves.some((m) => m.r === r && m.c === c);
 
-            let tileBg = "bg-[#434244]/85 hover:bg-[#525154]";
-            if (r === 0) tileBg = "bg-[#6fa861]/85 hover:bg-[#7ebb70]";
-            if (r === 8) tileBg = "bg-[#b0675c]/85 hover:bg-[#c37569]";
+            let fill = "rgba(70, 69, 72, 0.85)";
+            if (r === 0) fill = "rgba(116, 174, 102, 0.82)";
+            if (r === 8) fill = "rgba(176, 106, 94, 0.82)";
 
             return (
-              <button
+              <g
                 key={idx}
-                type="button"
                 onMouseEnter={() => setHoverCell({ r, c })}
                 onClick={() => handleCellClick(r, c)}
-                aria-label={`Row ${r + 1} Column ${c + 1}`}
-                className={`relative flex items-center justify-center rounded-[4px] transition-colors ${tileBg} ${
-                  isValidMove ? "ring-2 ring-[#34f558]/80" : ""
-                }`}
+                className="cursor-pointer"
               >
-                {isRed && (
-                  <span className="h-[68%] w-[68%] rounded-full bg-gradient-to-br from-[#ff9a8a] via-[#ff4b3a] to-[#7f1d1d] shadow-[0_0_8px_rgba(255,75,58,0.65)]" />
-                )}
-                {isGreen && (
-                  <span className="h-[68%] w-[68%] rounded-full bg-gradient-to-br from-[#b3ffbf] via-[#34f558] to-[#14532d] shadow-[0_0_8px_rgba(52,245,88,0.65)]" />
-                )}
-                {isValidMove && !isGreen && !isRed && (
-                  <span className="h-2 w-2 rounded-full bg-[#34f558]/80" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Rendered Walls Overlay — exact calc() aligned to grid-cols-9 gap-1 (8 gaps * 0.25rem = 2rem) */}
-        <div className="pointer-events-none absolute inset-2.5">
-          {walls.map((w, i) => {
-            if (w.orientation === "h") {
-              return (
-                <div
-                  key={i}
-                  style={{
-                    left: `calc(${w.c} * ((100% - 2rem) / 9 + 0.25rem))`,
-                    top: `calc(${w.r + 1} * ((100% - 2rem) / 9) + ${w.r} * 0.25rem + 0.125rem)`,
-                    width: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
-                  }}
-                  className={`absolute h-[5px] -translate-y-1/2 rounded-full ${
-                    w.owner === "green"
-                      ? "bg-[#35f558] shadow-[0_0_8px_#35f558]"
-                      : "bg-[#ff4d3d] shadow-[0_0_8px_#ff4d3d]"
-                  }`}
+                <rect
+                  x={x}
+                  y={y}
+                  width={CELL}
+                  height={CELL}
+                  rx="4"
+                  fill={fill}
+                  stroke={isValidMove ? "#34f558" : "transparent"}
+                  strokeWidth={isValidMove ? "1.8" : "0"}
                 />
-              );
-            }
-            return (
-              <div
-                key={i}
-                style={{
-                  left: `calc(${w.c + 1} * ((100% - 2rem) / 9) + ${w.c} * 0.25rem + 0.125rem)`,
-                  top: `calc(${w.r} * ((100% - 2rem) / 9 + 0.25rem))`,
-                  height: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
-                }}
-                className={`absolute w-[5px] -translate-x-1/2 rounded-full ${
-                  w.owner === "green"
-                    ? "bg-[#35f558] shadow-[0_0_8px_#35f558]"
-                    : "bg-[#ff4d3d] shadow-[0_0_8px_#ff4d3d]"
-                }`}
-              />
+                {isValidMove && !(greenPos.r === r && greenPos.c === c) && (
+                  <circle
+                    cx={x + CELL / 2}
+                    cy={y + CELL / 2}
+                    r="4"
+                    fill="#34f558"
+                    opacity="0.85"
+                  />
+                )}
+              </g>
             );
           })}
 
-          {/* Hover preview when placing a wall */}
-          {(mode === "h" || mode === "v") && hoverCell && !winner && (() => {
-            const anchorR = Math.min(7, hoverCell.r);
-            const anchorC = Math.min(7, hoverCell.c);
-            const previewWall: Wall = {
-              orientation: mode,
-              r: anchorR,
-              c: anchorC,
-              owner: "green",
-            };
-            const legal = canPlaceWall(previewWall, walls, greenPos, redPos);
-            const cls = legal
-              ? "bg-[#35f558]/60"
-              : "bg-rose-500/55";
+          {/* Walls rendered cleanly inside the 5px gaps */}
+          {walls.map((w, i) => (
+            <SvgWall key={i} wall={w} />
+          ))}
 
-            if (mode === "h") {
-              return (
-                <div
-                  style={{
-                    left: `calc(${anchorC} * ((100% - 2rem) / 9 + 0.25rem))`,
-                    top: `calc(${anchorR + 1} * ((100% - 2rem) / 9) + ${anchorR} * 0.25rem + 0.125rem)`,
-                    width: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
-                  }}
-                  className={`absolute h-[5px] -translate-y-1/2 rounded-full ${cls}`}
-                />
-              );
-            }
-            return (
-              <div
-                style={{
-                  left: `calc(${anchorC + 1} * ((100% - 2rem) / 9) + ${anchorC} * 0.25rem + 0.125rem)`,
-                  top: `calc(${anchorR} * ((100% - 2rem) / 9 + 0.25rem))`,
-                  height: `calc(2 * ((100% - 2rem) / 9) + 0.25rem)`,
-                }}
-                className={`absolute w-[5px] -translate-x-1/2 rounded-full ${cls}`}
-              />
-            );
-          })()}
-        </div>
+          {/* Live wall hover preview inside the exact gap */}
+          {previewWall && (
+            <SvgWall
+              wall={previewWall}
+              preview
+              legal={canPlaceWall(previewWall, walls, greenPos, redPos)}
+            />
+          )}
+
+          {/* Red Pawn Orb */}
+          <circle
+            cx={cellX(redPos.c) + CELL / 2}
+            cy={cellY(redPos.r) + CELL / 2}
+            r={CELL * 0.36}
+            fill="url(#redOrbGrad)"
+            stroke="rgba(255,255,255,0.35)"
+            strokeWidth="1"
+            className="pointer-events-none"
+          />
+
+          {/* Green Pawn Orb */}
+          <circle
+            cx={cellX(greenPos.c) + CELL / 2}
+            cy={cellY(greenPos.r) + CELL / 2}
+            r={CELL * 0.36}
+            fill="url(#greenOrbGrad)"
+            stroke="rgba(255,255,255,0.35)"
+            strokeWidth="1"
+            className="pointer-events-none"
+          />
+        </svg>
       </div>
 
-      {/* Bottom Player Controls (Walls Left + Horizontal / Vertical Wall Toggles) */}
+      {/* Bottom Player Controls */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3">
         <div>
-          <div className="flex items-center gap-1" aria-label={`Your walls left: ${greenWallsLeft}`}>
+          <div
+            className="flex items-center gap-1"
+            aria-label={`Your walls left: ${greenWallsLeft}`}
+          >
             {Array.from({ length: 10 }).map((_, i) => (
               <span
                 key={i}
