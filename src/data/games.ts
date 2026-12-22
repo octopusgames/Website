@@ -25,7 +25,7 @@ export interface GameEntry {
   shortPitch: string;
   status: "Flagship Release" | "New Release" | "Coming Soon";
   featured: boolean;
-  previewVariant: "liquid" | "arrow";
+  previewVariant: "liquid" | "arrow" | "block";
   genre: string;
   ageRating: string;
   monetization: string;
@@ -82,14 +82,14 @@ export const GAMES_CATALOG: GameEntry[] = [
       "A calm, ad-free color water sorting puzzle built for players aged 16 and above.",
     shortPitch:
       "The calm, oddly satisfying water sorting puzzle with smooth liquid physics, distinctive glass vessels, and 100% ad-free focus for 16+ players.",
-    status: "Flagship Release",
+    status: "Coming Soon",
     featured: true,
     previewVariant: "liquid",
     genre: "Spatial Logic & Sorting Puzzle",
     ageRating: "16+",
     monetization: "100% Ad-Free",
     platforms: ["Android (Google Play)"],
-    releaseWindow: "Flagship Launch Title",
+    releaseWindow: "Coming Soon",
     // Drop an .mp4 recording in public/videos/octa-color-sort-puzzle.mp4 and set videoUrl: "/videos/octa-color-sort-puzzle.mp4" when ready
     videoUrl: undefined,
     playStoreUrl: undefined,
@@ -174,14 +174,14 @@ export const GAMES_CATALOG: GameEntry[] = [
       "A calm, ad-free directional arrow sorting puzzle built for players aged 16 and above.",
     shortPitch:
       "The crisp, oddly satisfying directional arrow puzzle—clear tangled vector paths in the right order with zero ads for 16+ players.",
-    status: "New Release",
+    status: "Coming Soon",
     featured: false,
     previewVariant: "arrow",
     genre: "Directional Logic & Path Puzzle",
     ageRating: "16+",
     monetization: "100% Ad-Free",
     platforms: ["Android (Google Play)"],
-    releaseWindow: "Second Studio Release",
+    releaseWindow: "Coming Soon",
     // Drop an .mp4 recording in public/videos/octa-arrow-sort-puzzle.mp4 and set videoUrl: "/videos/octa-arrow-sort-puzzle.mp4" when ready
     videoUrl: undefined,
     playStoreUrl: undefined,
@@ -257,13 +257,104 @@ export const GAMES_CATALOG: GameEntry[] = [
       },
     ],
   },
+  {
+    slug: "octa-block-board-game",
+    title: "Octa Block : Board Game",
+    subtitle: "Tactical Wall Strategy",
+    tagline:
+      "A calm, ad-free tactical grid and wall-blocking board game built for players aged 16 and above.",
+    shortPitch:
+      "Outsmart your rival across a 9x9 tactical board—race your orb to the opposite edge while placing strategic blocking walls, 100% ad-free for 16+ players.",
+    status: "Coming Soon",
+    featured: false,
+    previewVariant: "block",
+    genre: "Turn-Based Tactical Board Game",
+    ageRating: "16+",
+    monetization: "100% Ad-Free",
+    platforms: ["Android (Google Play)"],
+    releaseWindow: "Coming Soon",
+    // Drop an .mp4 recording in public/videos/octa-block-board-game.mp4 and set videoUrl: "/videos/octa-block-board-game.mp4" when ready
+    videoUrl: undefined,
+    playStoreUrl: undefined,
+    accentColor: "#10b981",
+    heroSummary:
+      "Navigate a minimalist 9x9 strategy board where every turn balances forward movement with placing limited horizontal or vertical walls to reroute your opponent—completely ad-free for 16+ thinkers.",
+    overview: [
+      "Octa Block : Board Game distills classic corridor-blocking strategy into a sleek, dark-mode mobile duel.",
+      "Starting from opposite goal rows, each player commands a glowing orb and ten tactical walls. On every turn, advance one space toward the opponent's home row or drop a two-tile wall to force a detour—always leaving at least one open path.",
+      "Engineered for players aged 16 and above with zero ads, zero tracking, and crisp real-time or solo tactical pacing.",
+    ],
+    highlights: [
+      {
+        title: "Pure 9x9 Corridor Strategy",
+        description:
+          "Simple rules with deep emergent tactics: every wall you spend reshapes the shortest path for both players.",
+      },
+      {
+        title: "10 Tactical Walls Per Match",
+        description:
+          "Switch seamlessly between horizontal and vertical walls with clear placement previews and path-validity checks.",
+      },
+      {
+        title: "100% Ad-Free Focus",
+        description:
+          "Zero banners, zero mid-match video breaks, and zero distractions when planning critical late-game moves.",
+      },
+      {
+        title: "16+ Minimalist Dark UI",
+        description:
+          "High-contrast obsidian board, subtle goal-row tints, and luminous green and coral pieces tailored for adult focus.",
+      },
+      {
+        title: "No User Data Taken",
+        description:
+          "Respectful privacy architecture with zero third-party ad SDKs and zero personal data harvesting.",
+      },
+      {
+        title: "Crisp Match Clock & Controls",
+        description:
+          "Clean move timers, intuitive tap-to-step movement, and instant wall orientation toggles built for one-handed mobile play.",
+      },
+    ],
+    vesselShapes: [],
+    technicalSpecs: [
+      { label: "Genre", value: "Tactical Wall Board Game" },
+      { label: "Audience Focus", value: "16+ (Teens & Adults)" },
+      { label: "Advertisements", value: "None — 100% Ad-Free" },
+      { label: "User Data", value: "No User Data Taken" },
+      { label: "Primary Platform", value: "Android / Google Play" },
+      { label: "Release Status", value: "Coming Soon" },
+    ],
+    faqs: [
+      {
+        question: "How do you win in Octa Block : Board Game?",
+        answer:
+          "Be the first player to reach any tile on the opposite home row—the green orb aims for the top green row while the red orb aims for the bottom coral row.",
+      },
+      {
+        question: "Can a wall completely trap a player?",
+        answer:
+          "No. Following classic corridor strategy rules, walls can reroute and delay an opponent, but every placement must leave at least one valid path to each player's goal row.",
+      },
+      {
+        question: "Is Octa Block : Board Game ad-free and private?",
+        answer:
+          "Yes. Like all Octopus Games titles, it is 100% ad-free, designed for 16+ players, and takes no user data.",
+      },
+      {
+        question: "When will it release on Google Play?",
+        answer:
+          "Octa Block : Board Game is currently marked Coming Soon alongside our upcoming launch lineup for Android / Google Play.",
+      },
+    ],
+  },
 ];
 
 export const FUTURE_CATALOG_SLOT = {
   label: "Future Releases",
   title: "Thoughtful Expansion Ahead",
   description:
-    "Octopus Games builds selectively. Alongside Octa Color : Sort Puzzle and Octa Arrow : Sort Puzzle, future original puzzle titles will join this slate as they reach studio polish.",
+    "Octopus Games builds selectively. Across Octa Color : Sort Puzzle, Octa Arrow : Sort Puzzle, and Octa Block : Board Game, every title is crafted cleanly without ads or data tracking.",
 };
 
 export function getFeaturedGame(): GameEntry {

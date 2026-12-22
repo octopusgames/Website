@@ -13,6 +13,7 @@ import { STUDIO_INFO } from "@/data/studio";
 const INQUIRY_TOPICS = [
   "Player Feedback — Octa Color : Sort Puzzle",
   "Player Feedback — Octa Arrow : Sort Puzzle",
+  "Player Feedback — Octa Block : Board Game",
   "Partnerships & Publishing",
   "Press & Media",
   "General Studio Inquiry",

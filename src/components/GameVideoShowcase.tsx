@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck, UserCheck } from "lucide-react";
 import type { GameEntry } from "@/data/games";
 import {
   ARROW_GRID_SIZE,
@@ -644,6 +644,326 @@ function OctaArrowGameplayCanvas({ playing }: { playing: boolean }) {
   );
 }
 
+/**
+ * Full-bleed 60fps 9x9 tactical wall-blocking board game preview for Octa Block : Board Game.
+ */
+function OctaBlockGameplayCanvas({ playing }: { playing: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const progressRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId = 0;
+
+    function getDpr() {
+      const cap = window.innerWidth < 768 ? 1.25 : 2;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    }
+
+    function resize() {
+      if (!canvas) return;
+      const dpr = getDpr();
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    function drawRoundedBox(
+      c: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number
+    ) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function drawPawn(
+      c: CanvasRenderingContext2D,
+      cx: number,
+      cy: number,
+      radius: number,
+      mainColor: string,
+      highlightColor: string,
+      dpr: number
+    ) {
+      c.save();
+      // Subtle ambient ring without shadowBlur
+      c.beginPath();
+      c.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+      c.fillStyle = mainColor;
+      c.globalAlpha = 0.22;
+      c.fill();
+
+      c.globalAlpha = 1;
+      const grad = c.createRadialGradient(
+        cx - radius * 0.3,
+        cy - radius * 0.3,
+        radius * 0.1,
+        cx,
+        cy,
+        radius
+      );
+      grad.addColorStop(0, highlightColor);
+      grad.addColorStop(0.65, mainColor);
+      grad.addColorStop(1, "#0f172a");
+
+      c.beginPath();
+      c.arc(cx, cy, radius, 0, Math.PI * 2);
+      c.fillStyle = grad;
+      c.fill();
+
+      c.lineWidth = 1.2 * dpr;
+      c.strokeStyle = "rgba(255,255,255,0.35)";
+      c.stroke();
+      c.restore();
+    }
+
+    function renderFrame() {
+      if (!canvas || !ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = getDpr();
+
+      // Deep dark studio arena matching the phone UI
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, "#07080d");
+      bgGrad.addColorStop(0.55, "#11141c");
+      bgGrad.addColorStop(1, "#0b1116");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const bokeh = [
+        [w * 0.68, h * 0.24, w * 0.22, "rgba(239, 68, 68, 0.11)"],
+        [w * 0.66, h * 0.78, w * 0.24, "rgba(52, 245, 88, 0.11)"],
+      ] as const;
+      for (const [bx, by, br, col] of bokeh) {
+        const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, col);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const isNarrow = w / dpr < 768;
+      const boardCenterX = isNarrow ? w * 0.5 : w * 0.67;
+      const boardCenterY = isNarrow ? h * 0.64 : h * 0.5;
+      const boardSize = Math.min(w * (isNarrow ? 0.78 : 0.44), h * 0.66, 410 * dpr);
+      const pad = boardSize * 0.045;
+      const inner = boardSize - pad * 2;
+      const gap = inner * 0.022;
+      const cell = (inner - gap * 8) / 9;
+
+      const left = boardCenterX - boardSize / 2;
+      const top = boardCenterY - boardSize / 2;
+
+      // Board outer frame
+      drawRoundedBox(ctx, left, top, boardSize, boardSize, 16 * dpr);
+      ctx.fillStyle = "rgba(22, 24, 31, 0.94)";
+      ctx.fill();
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.stroke();
+
+      // 9x9 tiles: top row muted green, bottom row muted terracotta-coral, middle muted slate
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const tx = left + pad + c * (cell + gap);
+          const ty = top + pad + r * (cell + gap);
+          drawRoundedBox(ctx, tx, ty, cell, cell, 4 * dpr);
+          if (r === 0) {
+            ctx.fillStyle = "rgba(116, 174, 102, 0.78)";
+          } else if (r === 8) {
+            ctx.fillStyle = "rgba(176, 106, 94, 0.78)";
+          } else {
+            ctx.fillStyle = "rgba(74, 72, 72, 0.72)";
+          }
+          ctx.fill();
+        }
+      }
+
+      // Animation cycle: 10 tactical phases across ~500 ticks
+      const t = progressRef.current;
+      const totalCycle = 520;
+      const local = t % totalCycle;
+      const phase = local / 52; // 0..10
+
+      const lerp = (a: number, b: number, p: number) => a + (b - a) * Math.max(0, Math.min(1, p));
+      const ease = (p: number) => {
+        const c = Math.max(0, Math.min(1, p));
+        return c * c * (3 - 2 * c);
+      };
+
+      // Green pawn path: (4,8)->(4,7)->(4,6)->(5,6)->(5,5)->(5,3)->(5,1)->(5,0)
+      let gx = 4;
+      let gy = 8;
+      if (phase < 1) {
+        gy = lerp(8, 7, ease(phase));
+      } else if (phase < 2) {
+        gy = 7;
+      } else if (phase < 3) {
+        gy = lerp(7, 6, ease(phase - 2));
+      } else if (phase < 4) {
+        gy = 6; // Red places blocking wall
+      } else if (phase < 5) {
+        gx = lerp(4, 5, ease(phase - 4)); // Green sidesteps right
+        gy = 6;
+      } else if (phase < 6) {
+        gx = 5;
+        gy = lerp(6, 4, ease(phase - 5));
+      } else if (phase < 7) {
+        gx = 5;
+        gy = lerp(4, 2, ease(phase - 6));
+      } else if (phase < 8.5) {
+        gx = 5;
+        gy = lerp(2, 0, ease((phase - 7) / 1.5));
+      } else {
+        gx = 5;
+        gy = 0;
+      }
+
+      // Red pawn path: (4,0)->(4,1)->(4,2)->(3,2)->(3,4)
+      let rx = 4;
+      let ry = 0;
+      if (phase < 1) {
+        ry = 0;
+      } else if (phase < 2) {
+        ry = lerp(0, 1, ease(phase - 1));
+      } else if (phase < 5.5) {
+        ry = 1;
+      } else if (phase < 6.5) {
+        ry = lerp(1, 2, ease(phase - 5.5));
+      } else if (phase < 7.5) {
+        rx = lerp(4, 3, ease(phase - 6.5));
+        ry = 2;
+      } else {
+        rx = 3;
+        ry = lerp(2, 4, ease((phase - 7.5) / 1.5));
+      }
+
+      // Helper to draw a 2-cell glowing wall in the gap
+      function drawWall(
+        c: CanvasRenderingContext2D,
+        orientation: "h" | "v",
+        col: number,
+        row: number,
+        color: string,
+        appearPhase: number
+      ) {
+        const p = Math.max(0, Math.min(1, (phase - appearPhase) * 2.2));
+        if (p <= 0) return;
+
+        c.save();
+        c.globalAlpha = p;
+        const thickness = Math.max(4 * dpr, gap * 1.45);
+        const span = cell * 2 + gap;
+
+        if (orientation === "h") {
+          const wx = left + pad + col * (cell + gap);
+          const wy = top + pad + (row + 1) * cell + row * gap + gap / 2 - thickness / 2;
+          drawRoundedBox(c, wx, wy, span, thickness, thickness / 2);
+        } else {
+          const wx = left + pad + (col + 1) * cell + col * gap + gap / 2 - thickness / 2;
+          const wy = top + pad + row * (cell + gap);
+          drawRoundedBox(c, wx, wy, thickness, span, thickness / 2);
+        }
+
+        c.fillStyle = color;
+        c.fill();
+        c.lineWidth = 1.2 * dpr;
+        c.strokeStyle = "rgba(255,255,255,0.45)";
+        c.stroke();
+        c.restore();
+      }
+
+      // Red horizontal wall appears at phase 3.2 between rows 5 and 6 across cols 3..4
+      drawWall(ctx, "h", 3, 5, "#ff4d3d", 3.1);
+      // Green horizontal wall appears at phase 5.0 blocking red's column 4 between rows 1 and 2
+      drawWall(ctx, "h", 4, 1, "#35f558", 4.9);
+      // Green vertical wall appears at phase 6.2
+      drawWall(ctx, "v", 3, 2, "#35f558", 6.1);
+
+      // Wall indicator bars outside top-right (Red) and bottom-left (Green)
+      const redUsed = phase >= 3.1 ? 1 : 0;
+      const greenUsed = (phase >= 4.9 ? 1 : 0) + (phase >= 6.1 ? 1 : 0);
+      const barW = Math.max(3.5 * dpr, boardSize * 0.015);
+      const barH = Math.max(8 * dpr, boardSize * 0.036);
+      const barGap = barW * 0.65;
+
+      for (let i = 0; i < 10; i++) {
+        // Top-right Red bars
+        const rbx = left + boardSize - (10 - i) * (barW + barGap);
+        const rby = top - barH - 8 * dpr;
+        drawRoundedBox(ctx, rbx, rby, barW, barH, barW / 2);
+        ctx.fillStyle = i < 10 - redUsed ? "#ff4d3d" : "rgba(255,255,255,0.1)";
+        ctx.fill();
+
+        // Bottom-left Green bars
+        const gbx = left + i * (barW + barGap);
+        const gby = top + boardSize + 8 * dpr;
+        drawRoundedBox(ctx, gbx, gby, barW, barH, barW / 2);
+        ctx.fillStyle = i < 10 - greenUsed ? "#35f558" : "rgba(255,255,255,0.1)";
+        ctx.fill();
+      }
+
+      // Draw Red & Green Pawn Orbs
+      const redCx = left + pad + rx * (cell + gap) + cell / 2;
+      const redCy = top + pad + ry * (cell + gap) + cell / 2;
+      drawPawn(ctx, redCx, redCy, cell * 0.36, "#ff4b3a", "#ff9a8a", dpr);
+
+      const greenCx = left + pad + gx * (cell + gap) + cell / 2;
+      const greenCy = top + pad + gy * (cell + gap) + cell / 2;
+      drawPawn(ctx, greenCx, greenCy, cell * 0.36, "#34f558", "#b3ffbf", dpr);
+
+      // Goal reached pulse when green hits top row
+      if (phase > 8.5) {
+        const p = (phase - 8.5) / 1.5;
+        ctx.beginPath();
+        ctx.arc(greenCx, greenCy, cell * (0.45 + p * 0.9), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(52, 245, 88, ${Math.max(0, 1 - p) * 0.75})`;
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.stroke();
+      }
+
+      if (playing) {
+        progressRef.current += 1.2;
+        animId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    renderFrame();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [playing]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-label="Octa Block : Board Game 9x9 tactical wall strategy preview"
+      className="absolute inset-0 h-full w-full"
+    />
+  );
+}
+
 export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -700,6 +1020,8 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
         />
       ) : game.previewVariant === "arrow" ? (
         <OctaArrowGameplayCanvas playing={inView} />
+      ) : game.previewVariant === "block" ? (
+        <OctaBlockGameplayCanvas playing={inView} />
       ) : (
         <ColorSortGameplayCanvas playing={inView} />
       )}
@@ -718,6 +1040,10 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-xl">
           <div className="inline-flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 backdrop-blur-md">
+              <Clock className="h-3.5 w-3.5 text-amber-300" />
+              {game.status}
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/12 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200 backdrop-blur-md">
               <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
               {game.monetization}
@@ -753,6 +1079,15 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
                   <polygon points="11,24 18,20 18,28" fill="#ff5c6c" />
                 </svg>
               </div>
+            ) : game.previewVariant === "block" ? (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/45 bg-[#12161f]/90 p-2 shadow-lg shadow-emerald-500/20 backdrop-blur-md">
+                <svg viewBox="0 0 36 36" className="h-9 w-9" aria-hidden="true">
+                  <rect x="4" y="4" width="28" height="28" rx="5" fill="#1c2029" stroke="rgba(255,255,255,0.14)" />
+                  <circle cx="18" cy="10" r="3.5" fill="#ff4b3a" />
+                  <rect x="9" y="16.5" width="18" height="3" rx="1.5" fill="#34f558" />
+                  <circle cx="18" cy="26" r="3.5" fill="#34f558" />
+                </svg>
+              </div>
             ) : (
               <div className="flex h-14 w-14 shrink-0 items-center justify-center gap-1 rounded-2xl border border-cyan-400/40 bg-[#08131f]/90 p-2 shadow-lg shadow-cyan-500/20 backdrop-blur-md">
                 <span className="h-8 w-2 rounded-full bg-cyan-400" />
@@ -762,7 +1097,7 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
             )}
             <div>
               <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-300 uppercase">
-                {game.status}
+                {game.subtitle}
               </span>
               <h2 className="font-display text-3xl font-bold tracking-tight text-white uppercase sm:text-5xl">
                 {game.title}

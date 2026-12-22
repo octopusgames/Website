@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Clock,
   Lock,
   ShieldCheck,
   Smartphone,
@@ -47,7 +48,8 @@ export default function GamesCatalogPage() {
               <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="rounded-full bg-cyan-400/15 px-3 py-1 font-mono text-xs font-semibold text-cyan-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-xs font-semibold text-amber-200">
+                      <Clock className="h-3.5 w-3.5 text-amber-300" />
                       {game.status}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-slate-200">

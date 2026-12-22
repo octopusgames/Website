@@ -11,6 +11,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "Octa Color : Sort Puzzle", href: "/games/octa-color-sort-puzzle" },
       { label: "Octa Arrow : Sort Puzzle", href: "/games/octa-arrow-sort-puzzle" },
+      { label: "Octa Block : Board Game", href: "/games/octa-block-board-game" },
     ],
   },
   {
