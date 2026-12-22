@@ -39,7 +39,7 @@ function ArrowHeadTriangle({
   const deg = (DIR_STEP[dir].angle * 180) / Math.PI;
   return (
     <polygon
-      points="11,0 -6,-7.5 -3.5,0 -6,7.5"
+      points="12,0 -5,-8 -2.5,0 -5,8"
       fill={color}
       transform={`translate(${hx}, ${hy}) rotate(${deg})`}
     />

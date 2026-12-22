@@ -117,7 +117,7 @@ export const ARROW_MAZE_PATHS: PolylineArrowSpec[] = [
     id: "K",
     corners: [[4, 3], [4, 5], [3, 5], [3, 4], [2, 4]],
     cells: [[4, 3], [4, 4], [4, 5], [3, 5], [3, 4], [2, 4]],
-    dir: "up",
+    dir: "left",
     color: "#ec4899",
     glow: "#f9a8d4",
     demoOrder: 10,
