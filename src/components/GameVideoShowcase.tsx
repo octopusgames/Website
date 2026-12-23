@@ -1086,10 +1086,12 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-xl">
           <div className="inline-flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 backdrop-blur-md">
-              <Clock className="h-3.5 w-3.5 text-amber-300" />
-              {game.status}
-            </span>
+            {game.status === "Coming Soon" && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 backdrop-blur-md">
+                <Clock className="h-3.5 w-3.5 text-amber-300" />
+                {game.status}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/12 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200 backdrop-blur-md">
               <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
               {game.monetization}

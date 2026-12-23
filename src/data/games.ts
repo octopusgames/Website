@@ -23,7 +23,7 @@ export interface GameEntry {
   subtitle: string;
   tagline: string;
   shortPitch: string;
-  status: "Flagship Release" | "New Release" | "Coming Soon";
+  status: "Out Now" | "Coming Soon";
   featured: boolean;
   previewVariant: "liquid" | "arrow" | "block";
   genre: string;
@@ -82,17 +82,18 @@ export const GAMES_CATALOG: GameEntry[] = [
       "A calm, ad-free color water sorting puzzle built for players aged 16 and above.",
     shortPitch:
       "The calm, oddly satisfying water sorting puzzle with smooth liquid physics, distinctive glass vessels, and 100% ad-free focus for 16+ players.",
-    status: "Coming Soon",
+    status: "Out Now",
     featured: true,
     previewVariant: "liquid",
     genre: "Spatial Logic & Sorting Puzzle",
     ageRating: "16+",
     monetization: "100% Ad-Free",
     platforms: ["Android (Google Play)"],
-    releaseWindow: "Coming Soon",
+    releaseWindow: "Out Now",
     // Drop an .mp4 recording in public/videos/octa-color-sort-puzzle.mp4 and set videoUrl: "/videos/octa-color-sort-puzzle.mp4" when ready
     videoUrl: undefined,
-    playStoreUrl: undefined,
+    playStoreUrl:
+      "https://play.google.com/store/apps/details?id=com.octopusgames.octacolorsortpuzzle&pcampaignid=web_share",
     accentColor: "#00e5ff",
     heroSummary:
       "Sort layered chromatic liquids across distinctive glass vessels with fluid pouring physics, zero ad interruptions, and deliberate difficulty curves designed for focused 16+ players.",
@@ -160,9 +161,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "Players can switch between multiple glass vessel silhouettes—such as Test Tubes, Apothecary Flasks, Crystal Decanters, and Bevelled Vials—giving each session a distinct tactile feel while keeping color layers crystal clear.",
       },
       {
-        question: "Which platforms is Octa Color : Sort Puzzle targeting?",
+        question: "Where can I download Octa Color : Sort Puzzle?",
         answer:
-          "Our primary launch focus is Android via Google Play, engineered for crisp performance across a wide range of phones and tablets.",
+          "Octa Color : Sort Puzzle is available now on Android via Google Play, engineered for crisp performance across a wide range of phones and tablets.",
       },
     ],
   },

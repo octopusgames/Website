@@ -11,6 +11,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { GAMES_CATALOG, FUTURE_CATALOG_SLOT } from "@/data/games";
+import { GooglePlayBadge } from "@/components/GooglePlayBadge";
 import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
@@ -48,10 +49,12 @@ export default function GamesCatalogPage() {
               <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-xs font-semibold text-amber-200">
-                      <Clock className="h-3.5 w-3.5 text-amber-300" />
-                      {game.status}
-                    </span>
+                    {game.status === "Coming Soon" && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 font-mono text-xs font-semibold text-amber-200">
+                        <Clock className="h-3.5 w-3.5 text-amber-300" />
+                        {game.status}
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-slate-200">
                       <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
                       {game.monetization}
@@ -76,7 +79,10 @@ export default function GamesCatalogPage() {
                     {game.heroSummary}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap gap-3">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    {game.playStoreUrl && (
+                      <GooglePlayBadge href={game.playStoreUrl} external />
+                    )}
                     <Link
                       href={`/games/${game.slug}`}
                       className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-teal-400 px-6 py-3 text-sm font-bold text-[#051016] transition-transform hover:scale-[1.02]"
