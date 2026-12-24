@@ -175,17 +175,18 @@ export const GAMES_CATALOG: GameEntry[] = [
       "A calm, ad-free directional arrow sorting puzzle built for players aged 16 and above.",
     shortPitch:
       "The crisp, oddly satisfying directional arrow puzzle—clear tangled vector paths in the right order with zero ads for 16+ players.",
-    status: "Coming Soon",
+    status: "Out Now",
     featured: false,
     previewVariant: "arrow",
     genre: "Directional Logic & Path Puzzle",
     ageRating: "16+",
     monetization: "100% Ad-Free",
     platforms: ["Android (Google Play)"],
-    releaseWindow: "Coming Soon",
+    releaseWindow: "Out Now",
     // Drop an .mp4 recording in public/videos/octa-arrow-sort-puzzle.mp4 and set videoUrl: "/videos/octa-arrow-sort-puzzle.mp4" when ready
     videoUrl: undefined,
-    playStoreUrl: undefined,
+    playStoreUrl:
+      "https://play.google.com/store/apps/details?id=com.octopusgames.octaarrowsortpuzzle",
     accentColor: "#8b5cf6",
     heroSummary:
       "Unravel interlocking directional arrow mazes in exact sequence with crisp tactile motion, zero ad interruptions, and calm cognitive pacing for focused 16+ players.",
@@ -252,9 +253,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "No. No user data is taken, and puzzle progress stays locally on your device.",
       },
       {
-        question: "Which platforms is it built for?",
+        question: "Where can I download Octa Arrow : Sort Puzzle?",
         answer:
-          "Primary launch focus is Android via Google Play, tuned for responsive touch control and 60fps animations.",
+          "Octa Arrow : Sort Puzzle is available now on Android via Google Play, tuned for responsive touch control and 60fps animations.",
       },
     ],
   },
