@@ -139,7 +139,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       { label: "Genre", value: "Color Water Sorting Puzzle" },
       { label: "Audience Focus", value: "16+ (Teens & Adults)" },
       { label: "Advertisements", value: "None — 100% Ad-Free" },
-      { label: "User Data", value: "No User Data Taken" },
+      { label: "Data Collection", value: "Play Games Login Only" },
       { label: "Primary Platform", value: "Android / Google Play" },
       { label: "Vessel Styles", value: "4+ Selectable Silhouettes" },
       { label: "Session Style", value: "Calm, Offline-Friendly" },
@@ -193,7 +193,7 @@ export const GAMES_CATALOG: GameEntry[] = [
     overview: [
       "Octa Arrow : Sort Puzzle brings the same calm, uninterrupted craft of Octopus Games to a clean spatial-sequencing challenge.",
       "Every board presents a tangled web of bent directional arrow paths—each path can only glide out of the maze when its forward exit lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
-      "Built exclusively for players aged 16 and above with zero ads and zero user data collection, every level stays sharp, legible, and deeply satisfying.",
+      "Built exclusively for players aged 16 and above with zero ads—we only collect minimal data required to sign in with Google Play Games.",
     ],
     highlights: [
       {
@@ -217,9 +217,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "High-contrast dark-glass geometry and refined jewel accents engineered for older teens and adults.",
       },
       {
-        title: "No User Data Taken",
+        title: "Play Games Login Data Only",
         description:
-          "Plays cleanly offline with zero tracking SDKs, zero account walls, and zero personal data collection.",
+          "We only collect the minimal sign-in data needed for Google Play Games login—zero ad SDKs or data selling.",
       },
       {
         title: "Instant Undo & Clean Resets",
@@ -232,7 +232,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       { label: "Genre", value: "Directional Arrow Puzzle" },
       { label: "Audience Focus", value: "16+ (Teens & Adults)" },
       { label: "Advertisements", value: "None — 100% Ad-Free" },
-      { label: "User Data", value: "No User Data Taken" },
+      { label: "Data Collection", value: "Play Games Login Only" },
       { label: "Primary Platform", value: "Android / Google Play" },
       { label: "Session Style", value: "Calm, Offline-Friendly" },
     ],
@@ -248,9 +248,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "Yes. Just like Octa Color : Sort Puzzle, it contains zero banner ads, zero video interruptions, and zero third-party ad networks.",
       },
       {
-        question: "Does Octa Arrow : Sort Puzzle collect user data?",
+        question: "What data does Octa Arrow : Sort Puzzle collect?",
         answer:
-          "No. No user data is taken, and puzzle progress stays locally on your device.",
+          "We only collect the minimal account data required to sign in with Google Play Games—no ad tracking or data selling.",
       },
       {
         question: "Where can I download Octa Arrow : Sort Puzzle?",
@@ -308,9 +308,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "High-contrast obsidian board, subtle goal-row tints, and luminous green and coral pieces tailored for adult focus.",
       },
       {
-        title: "No User Data Taken",
+        title: "Play Games Login Data Only",
         description:
-          "Respectful privacy architecture with zero third-party ad SDKs and zero personal data harvesting.",
+          "We only collect the minimal sign-in data needed for Google Play Games login—zero ad SDKs or data selling.",
       },
       {
         title: "Crisp Match Clock & Controls",
@@ -323,7 +323,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       { label: "Genre", value: "Tactical Wall Board Game" },
       { label: "Audience Focus", value: "16+ (Teens & Adults)" },
       { label: "Advertisements", value: "None — 100% Ad-Free" },
-      { label: "User Data", value: "No User Data Taken" },
+      { label: "Data Collection", value: "Play Games Login Only" },
       { label: "Primary Platform", value: "Android / Google Play" },
       { label: "Release Status", value: "Coming Soon" },
     ],
@@ -341,7 +341,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       {
         question: "Is Octa Block : Board Game ad-free and private?",
         answer:
-          "Yes. Like all Octopus Games titles, it is 100% ad-free, designed for 16+ players, and takes no user data.",
+          "Yes. Like all Octopus Games titles, it is 100% ad-free, designed for 16+ players, and collects data only for Google Play Games login.",
       },
       {
         question: "When will it release on Google Play?",
@@ -356,7 +356,7 @@ export const FUTURE_CATALOG_SLOT = {
   label: "Future Releases",
   title: "Thoughtful Expansion Ahead",
   description:
-    "Octopus Games builds selectively. Across Octa Color : Sort Puzzle, Octa Arrow : Sort Puzzle, and Octa Block : Board Game, every title is crafted cleanly without ads or data tracking.",
+    "Octopus Games builds selectively. Across all our titles, every game is crafted cleanly without ads, collecting data only for Google Play Games login.",
 };
 
 export function getFeaturedGame(): GameEntry {

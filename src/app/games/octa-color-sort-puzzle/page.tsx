@@ -49,7 +49,7 @@ export default function ColorSortPuzzlePage() {
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-slate-200">
                   <Lock className="h-3.5 w-3.5 text-cyan-400" />
-                  No User Data Taken
+                  Play Games Login Only
                 </span>
               </div>
 

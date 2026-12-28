@@ -4,7 +4,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: `Terms of Service governing the ${STUDIO_INFO.name} website and Octa Color : Sort Puzzle.`,
+  description: `Terms of Service governing the ${STUDIO_INFO.name} website and all ${STUDIO_INFO.name} mobile games.`,
 };
 
 export default function TermsOfServicePage() {
@@ -30,10 +30,10 @@ export default function TermsOfServicePage() {
             1. Acceptance of Terms
           </h2>
           <p className="mt-3">
-            By accessing the {STUDIO_INFO.name} website or playing{" "}
-            <strong>Octa Color : Sort Puzzle</strong> and any future titles published
-            by {STUDIO_INFO.name}, you agree to be bound by these Terms of
-            Service.
+            By accessing the {STUDIO_INFO.name} website or playing any mobile
+            game published by {STUDIO_INFO.name}, you agree to be bound by these
+            Terms of Service. These Terms apply uniformly across all{" "}
+            {STUDIO_INFO.name} titles.
           </p>
         </section>
 
@@ -42,7 +42,7 @@ export default function TermsOfServicePage() {
             2. Eligibility (16+ Audience)
           </h2>
           <p className="mt-3">
-            Our games and services are intended for users aged{" "}
+            All {STUDIO_INFO.name} games and services are intended for users aged{" "}
             <strong>16 years and older</strong>. By using our software, you
             confirm that you meet this minimum age requirement.
           </p>
@@ -50,13 +50,15 @@ export default function TermsOfServicePage() {
 
         <section>
           <h2 className="font-display text-xl font-bold text-white">
-            3. License & Ad-Free Experience
+            3. License, Ad-Free Play & Google Play Games Sign-In
           </h2>
           <p className="mt-3">
             {STUDIO_INFO.name} grants you a personal, non-exclusive,
-            non-transferable license to play Octa Color : Sort Puzzle for personal
-            entertainment. Consistent with our studio charter, Octa Color : Sort Puzzle
-            is provided without third-party in-game advertising interruptions.
+            non-transferable license to play our mobile games for personal
+            entertainment. Consistent with our studio charter, all titles are
+            provided without third-party in-game advertising interruptions, and
+            account sign-in is handled solely through Google Play Games using
+            only the minimal data required for authentication and game saves.
           </p>
         </section>
 
@@ -65,9 +67,9 @@ export default function TermsOfServicePage() {
             4. Intellectual Property
           </h2>
           <p className="mt-3">
-            All artwork, the {STUDIO_INFO.name} brand mark, vessel designs,
-            liquid physics visuals, audio, copy, and software code are the
-            intellectual property of {STUDIO_INFO.name}. You may not copy,
+            All artwork, the {STUDIO_INFO.name} brand mark, game designs, visual
+            effects, audio, copy, and software code across all our titles are
+            the intellectual property of {STUDIO_INFO.name}. You may not copy,
             redistribute, reverse engineer, or create unauthorized commercial
             derivatives of our games or site assets.
           </p>
@@ -78,8 +80,9 @@ export default function TermsOfServicePage() {
             5. Updates & Availability
           </h2>
           <p className="mt-3">
-            We may update Octa Color : Sort Puzzle, platform support, or these Terms
-            over time as we refine the game and expand our studio catalog.
+            We may update our games, Google Play Games integration, platform
+            support, or these Terms over time as we refine our titles and expand
+            our studio catalog.
           </p>
         </section>
 

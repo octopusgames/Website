@@ -5,7 +5,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `Privacy Policy for ${STUDIO_INFO.name} and Octa Color : Sort Puzzle—reflecting our zero ad-network architecture and 16+ audience policy.`,
+  description: `Privacy Policy for ${STUDIO_INFO.name} mobile games and website—detailing Google Play Games login data only, zero third-party ad networks, and our 16+ audience policy.`,
 };
 
 export default function PrivacyPolicyPage() {
@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs text-cyan-300">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Zero Third-Party Ad Networks</span>
+            <span>Play Games Login Only · Zero Ad Networks</span>
           </div>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Privacy Policy
@@ -32,9 +32,10 @@ export default function PrivacyPolicyPage() {
             1. Our Privacy Philosophy
           </h2>
           <p className="mt-3">
-            {STUDIO_INFO.name} builds calm, focused mobile puzzle experiences—beginning
-            with <strong>Octa Color : Sort Puzzle</strong>. Because our games are{" "}
-            <strong>100% ad-free</strong>, we do not embed third-party ad
+            {STUDIO_INFO.name} builds calm, focused mobile puzzle and strategy
+            experiences. This Privacy Policy applies equally to all{" "}
+            {STUDIO_INFO.name} mobile titles and our website. Because our games
+            are <strong>100% ad-free</strong>, we do not embed third-party ad
             networks, behavioral ad trackers, or cross-app advertising SDKs.
           </p>
         </section>
@@ -44,7 +45,7 @@ export default function PrivacyPolicyPage() {
             2. Audience & Age Requirement (16+)
           </h2>
           <p className="mt-3">
-            Our website and games, including Octa Color : Sort Puzzle, are designed
+            Our website and all {STUDIO_INFO.name} games are designed
             specifically for individuals aged <strong>16 and above</strong>. We
             do not knowingly market to or collect personal data from children
             under 16. If you believe someone under 16 has submitted personal
@@ -63,10 +64,26 @@ export default function PrivacyPolicyPage() {
           <h2 className="font-display text-xl font-bold text-white">
             3. Information We Collect
           </h2>
+          <p className="mt-3">
+            Across all {STUDIO_INFO.name} titles, we follow strict data
+            minimization and{" "}
+            <strong>
+              only collect data required to sign in with Google Play Games
+            </strong>
+            :
+          </p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
             <li>
-              <strong>In-Game Data:</strong> Local puzzle progression, selected
-              vessel shapes, and settings are stored locally on your device.
+              <strong>Google Play Games Login Data:</strong> When you sign in
+              using Google Play Games Services, we receive only the basic
+              authentication identifiers provided by Play Games (such as your
+              Play Games player ID, gamer tag/display profile, and game
+              progression/achievements synced to your account).
+            </li>
+            <li>
+              <strong>Local Device Settings:</strong> Preferences such as sound,
+              visual styles, and offline progress are stored locally on your
+              device.
             </li>
             <li>
               <strong>Website Preferences:</strong> Our website stores a minimal
@@ -83,20 +100,25 @@ export default function PrivacyPolicyPage() {
 
         <section>
           <h2 className="font-display text-xl font-bold text-white">
-            4. No Sale of Personal Data
+            4. No Sale of Personal Data & Third-Party Services
           </h2>
           <p className="mt-3">
             {STUDIO_INFO.name} does not sell, rent, or trade your personal
-            information to data brokers or advertising exchanges.
+            information to data brokers or advertising exchanges. Authentication
+            and player sign-in through Google Play Games Services are governed
+            by Google&apos;s Privacy Policy solely to support login and game
+            services.
           </p>
         </section>
 
         <section>
           <h2 className="font-display text-xl font-bold text-white">
-            5. Contact Us
+            5. Data Deletion & Contact Us
           </h2>
           <p className="mt-3">
-            For any privacy questions or data deletion requests, contact us at{" "}
+            You may disconnect Google Play Games access at any time from your
+            Google Account or Play Games app settings. For any privacy questions
+            or data deletion requests, contact us at{" "}
             <a
               href={`mailto:${STUDIO_INFO.email}`}
               className="text-cyan-300 underline underline-offset-2"
