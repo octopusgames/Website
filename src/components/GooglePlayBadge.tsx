@@ -68,7 +68,7 @@ export function GooglePlayBadge({
   return (
     <Link
       href={href}
-      aria-label="Get it on Google Play — Explore Octa Color : Sort Puzzle"
+      aria-label="Get it on Google Play"
       className="inline-block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
     >
       {content}

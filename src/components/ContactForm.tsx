@@ -14,6 +14,7 @@ const INQUIRY_TOPICS = [
   "Player Feedback — Octa Color : Sort Puzzle",
   "Player Feedback — Octa Arrow : Sort Puzzle",
   "Player Feedback — Octa Block : Board Game",
+  "Player Feedback — Snake Hunter: Hunting Game",
   "Partnerships & Publishing",
   "Press & Media",
   "General Studio Inquiry",

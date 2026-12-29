@@ -25,10 +25,12 @@ export interface GameEntry {
   shortPitch: string;
   status: "Out Now" | "Coming Soon";
   featured: boolean;
-  previewVariant: "liquid" | "arrow" | "block";
+  previewVariant: "liquid" | "arrow" | "block" | "snake";
   genre: string;
   ageRating: string;
   monetization: string;
+  /** Sign-in chip in the games catalog; "Play Games Login" when not set */
+  signInLabel?: string;
   platforms: string[];
   releaseWindow: string;
   videoUrl?: string;
@@ -347,6 +349,100 @@ export const GAMES_CATALOG: GameEntry[] = [
         question: "When will it release on Google Play?",
         answer:
           "Octa Block : Board Game is currently marked Coming Soon alongside our upcoming launch lineup for Android / Google Play.",
+      },
+    ],
+  },
+  {
+    slug: "snake-hunter-hunting-game",
+    title: "Snake Hunter: Hunting Game",
+    subtitle: "Arena Survival Hunt",
+    tagline:
+      "An ad-free snake arena game—outsmart up to 50 AI snakes offline or play with real people online, built for players aged 16 and above.",
+    shortPitch:
+      "Start small, eat everything, and trap your rivals—hunt AI snakes offline or real people online, 100% ad-free for 16+ players.",
+    status: "Coming Soon",
+    featured: false,
+    previewVariant: "snake",
+    genre: "Snake Arena Action Game",
+    ageRating: "16+",
+    monetization: "100% Ad-Free",
+    signInLabel: "Sign-In Optional",
+    platforms: ["Android (Google Play)"],
+    releaseWindow: "Coming Soon",
+    // Drop an .mp4 recording in public/videos/snake-hunter-hunting-game.mp4 and set videoUrl: "/videos/snake-hunter-hunting-game.mp4" when ready
+    videoUrl: undefined,
+    playStoreUrl: undefined,
+    accentColor: "#ff9f1c",
+    heroSummary:
+      "Glide through bright arenas, gather food, and grow into the biggest snake while you trap your rivals. Play offline against AI snakes or online with real people—no ads and no purchases.",
+    overview: [
+      "Snake Hunter: Hunting Game starts you small. Eat everything you find, grow longer, and cut off the snakes around you.",
+      "One wrong turn and you burst into a trail of snacks for everyone else—so every boost, every gap, and every circle around a rival is a risk worth thinking about.",
+      "Play offline against 15, 30, or 50 computer-controlled snakes, or go online with a quick match or a private room for your friends. AI snakes always carry a BOT label, so you know who is real.",
+    ],
+    highlights: [
+      {
+        title: "Offline Against AI Snakes",
+        description:
+          "Face 15, 30, or 50 computer-controlled snakes. Some are greedy, some are careful, and some hunt you. Choose Relaxed, Normal, or Fierce.",
+      },
+      {
+        title: "Online With Real People",
+        description:
+          "Jump straight into an arena with a quick match, or open a room and send your friends the code. There is no chat.",
+      },
+      {
+        title: "100% Ad-Free, No Purchases",
+        description:
+          "Zero banners, zero video breaks, and nothing to buy. Open the game and play—no sign-up needed.",
+      },
+      {
+        title: "Make the Snake Yours",
+        description:
+          "Collect 30 snake skins and 30 avatars, then mix colours, patterns, heads, eyes, tails, and boost trails.",
+      },
+      {
+        title: "6 Arenas, Always a New Goal",
+        description:
+          "Hunt from Tropical Jungle to Neon Galaxy with 3 daily challenges, 40 achievements, levels, records, and match history.",
+      },
+      {
+        title: "Easy to Pick Up",
+        description:
+          "A short practice arena teaches you to steer, boost, and trap. The joystick can be resized and has a left-handed mode.",
+      },
+    ],
+    vesselShapes: [],
+    technicalSpecs: [
+      { label: "Genre", value: "Snake Arena Action" },
+      { label: "Audience Focus", value: "16+ (Teens & Adults)" },
+      { label: "Advertisements", value: "None — 100% Ad-Free" },
+      { label: "Play Modes", value: "Offline vs AI & Online" },
+      { label: "Sign-In", value: "Optional (Play Games)" },
+      { label: "Languages", value: "English, Hindi, Gujarati" },
+      { label: "Primary Platform", value: "Android / Google Play" },
+      { label: "Release Status", value: "Coming Soon" },
+    ],
+    faqs: [
+      {
+        question: "How do you play Snake Hunter: Hunting Game?",
+        answer:
+          "Steer your snake, eat food to grow, and make other snakes run into your body. If your head touches another snake, you burst into food and the hunt starts again.",
+      },
+      {
+        question: "Can I play without the internet?",
+        answer:
+          "Yes. Everything except online play works offline, including matches against up to 50 AI snakes.",
+      },
+      {
+        question: "Are there ads or purchases, and do I need an account?",
+        answer:
+          "There are no ads and no purchases. You do not need an account: signing in with Google Play Games is optional and the whole game works without it.",
+      },
+      {
+        question: "When will it release on Google Play?",
+        answer:
+          "Snake Hunter: Hunting Game is currently marked Coming Soon for Android / Google Play.",
       },
     ],
   },

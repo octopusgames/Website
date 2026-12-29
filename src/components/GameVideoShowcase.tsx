@@ -11,6 +11,7 @@ import {
   sliceSlidingPolyline,
 } from "@/data/arrowMaze";
 import { GooglePlayBadge } from "./GooglePlayBadge";
+import { SnakeHunterGameplayCanvas } from "./SnakeHunterGameplayCanvas";
 
 interface GameVideoShowcaseProps {
   game: GameEntry;
@@ -1068,6 +1069,8 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
         <OctaArrowGameplayCanvas playing={inView} />
       ) : game.previewVariant === "block" ? (
         <OctaBlockGameplayCanvas playing={inView} />
+      ) : game.previewVariant === "snake" ? (
+        <SnakeHunterGameplayCanvas playing={inView} />
       ) : (
         <ColorSortGameplayCanvas playing={inView} />
       )}
@@ -1134,6 +1137,23 @@ export function GameVideoShowcase({ game, index }: GameVideoShowcaseProps) {
                   <circle cx="18" cy="10" r="3.5" fill="#ff4b3a" />
                   <rect x="9" y="16.5" width="18" height="3" rx="1.5" fill="#34f558" />
                   <circle cx="18" cy="26" r="3.5" fill="#34f558" />
+                </svg>
+              </div>
+            ) : game.previewVariant === "snake" ? (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-orange-400/45 bg-[#1a0f2e]/90 p-2 shadow-lg shadow-orange-500/20 backdrop-blur-md">
+                <svg viewBox="0 0 36 36" className="h-9 w-9" aria-hidden="true">
+                  <path d="M4 31c4-7 10 1 14-6" fill="none" stroke="#ff9f1c" strokeWidth="6" strokeLinecap="round" />
+                  <path d="M4 31c4-7 10 1 14-6" fill="none" stroke="#ffd34d" strokeWidth="6" strokeDasharray="2.5 4" />
+                  <circle cx="21" cy="20" r="8.5" fill="#ff9f1c" />
+                  <circle cx="18" cy="20.5" r="2.4" fill="#ffffff" />
+                  <circle cx="24.5" cy="20.5" r="2.4" fill="#ffffff" />
+                  <circle cx="18.5" cy="21" r="1.2" fill="#1a0f2e" />
+                  <circle cx="24" cy="21" r="1.2" fill="#1a0f2e" />
+                  <path d="M21 26v3m0 0-1.6 1.8M21 29l1.6 1.8" fill="none" stroke="#ff4b6e" strokeWidth="1.5" strokeLinecap="round" />
+                  <ellipse cx="21" cy="14.5" rx="11" ry="2.6" fill="#15803d" />
+                  <path d="M14.5 14c0-6 2.5-8.5 6.5-8.5s6.5 2.5 6.5 8.5z" fill="#22a94f" />
+                  <path d="M14.4 13.8h13.2v-2H14.6z" fill="#ffd34d" />
+                  <path d="M27 11.5c1-5 3.5-7.5 5.5-8 .5 4-1.5 7.5-5.5 8z" fill="#ff4b6e" />
                 </svg>
               </div>
             ) : (
