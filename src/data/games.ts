@@ -193,7 +193,7 @@ export const GAMES_CATALOG: GameEntry[] = [
     overview: [
       "Octa Arrow : Sort Puzzle brings the same calm, uninterrupted craft of Octopus Games to a clean spatial-sequencing challenge.",
       "Every board presents a tangled web of bent directional arrow paths—each path can only glide out of the maze when its forward exit lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
-      "Built exclusively for players aged 16 and above with zero ads—we only collect minimal data required to sign in with Google Play Games.",
+      "Built exclusively for players aged 16 and above with zero ads—we only collect what is needed to sign in with Google Play Games, save your game and show the player ranking.",
     ],
     highlights: [
       {
@@ -217,9 +217,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "High-contrast dark-glass geometry and refined jewel accents engineered for older teens and adults.",
       },
       {
-        title: "Play Games Login Data Only",
+        title: "Online Player Ranking",
         description:
-          "We only collect the minimal sign-in data needed for Google Play Games login—zero ad SDKs or data selling.",
+          "Sign in with Google Play Games and compare your levels and hearts with players from the whole world and your country—zero ad SDKs or data selling.",
       },
       {
         title: "Instant Undo & Clean Resets",
@@ -232,7 +232,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       { label: "Genre", value: "Directional Arrow Puzzle" },
       { label: "Audience Focus", value: "16+ (Teens & Adults)" },
       { label: "Advertisements", value: "None — 100% Ad-Free" },
-      { label: "Data Collection", value: "Play Games Login Only" },
+      { label: "Data Collection", value: "Play Games Login & Ranking" },
       { label: "Primary Platform", value: "Android / Google Play" },
       { label: "Session Style", value: "Calm, Offline-Friendly" },
     ],
@@ -250,7 +250,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       {
         question: "What data does Octa Arrow : Sort Puzzle collect?",
         answer:
-          "We only collect the minimal account data required to sign in with Google Play Games—no ad tracking or data selling.",
+          "If you sign in with Google Play Games, we save your game progress and show your game name, flag, icon, levels and hearts to other players in the ranking. You can turn the ranking off in your profile. Guests are not in the ranking. No ad tracking or data selling.",
       },
       {
         question: "Where can I download Octa Arrow : Sort Puzzle?",
@@ -356,7 +356,7 @@ export const FUTURE_CATALOG_SLOT = {
   label: "Future Releases",
   title: "Thoughtful Expansion Ahead",
   description:
-    "Octopus Games builds selectively. Across all our titles, every game is crafted cleanly without ads, collecting data only for Google Play Games login.",
+    "Octopus Games builds selectively. Across all our titles, every game is crafted cleanly without ads, with minimal data collection and no data selling.",
 };
 
 export function getFeaturedGame(): GameEntry {

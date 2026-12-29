@@ -28,6 +28,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms of Service", href: "/terms-of-service" },
+      { label: "Delete Your Data", href: "/delete-data" },
       { label: "Ad-Free Charter", href: "/company#charter" },
     ],
   },

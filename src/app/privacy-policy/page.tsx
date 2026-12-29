@@ -5,7 +5,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `Privacy Policy for ${STUDIO_INFO.name} mobile games and website—detailing Google Play Games login data only, zero third-party ad networks, and our 16+ audience policy.`,
+  description: `Privacy Policy for ${STUDIO_INFO.name} mobile games and website—detailing Google Play Games login, saved games, the online player ranking, data deletion, and our 16+ audience policy.`,
 };
 
 export default function PrivacyPolicyPage() {
@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
         <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs text-cyan-300">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Play Games Login Only · Zero Ad Networks</span>
+            <span>Play Games Login · No Ads · No Data Sales</span>
           </div>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Privacy Policy
@@ -68,7 +68,8 @@ export default function PrivacyPolicyPage() {
             Across all {STUDIO_INFO.name} titles, we follow strict data
             minimization and{" "}
             <strong>
-              only collect data required to sign in with Google Play Games
+              only collect what is needed to sign in, to save your game, to show
+              the player ranking and to answer you
             </strong>
             :
           </p>
@@ -79,6 +80,25 @@ export default function PrivacyPolicyPage() {
               authentication identifiers provided by Play Games (such as your
               Play Games player ID, gamer tag/display profile, and game
               progression/achievements synced to your account).
+            </li>
+            <li>
+              <strong>Saved Game:</strong> When you sign in, your game progress
+              (levels, hearts, coins, purchases made with game coins, game name,
+              country flag and player icon) is saved in your own Google account,
+              so you can get it back on a new phone.
+            </li>
+            <li>
+              <strong>Online Player Ranking (Octa Arrow):</strong> When you sign
+              in with Google Play Games, your game name, country flag, player
+              icon, number of finished levels and number of hearts are shown to
+              all other signed-in players of the game in the ranking. We store
+              them together with an ID that is made for your Play Games account.
+              The country is the flag you pick yourself; we do not use your
+              location. You can turn the ranking off at any time in your profile
+              in the game. Guests are not in the ranking and nothing about them
+              is sent to us. If you report another player&apos;s name, we store
+              the reported name, that player&apos;s ID and your ID until we have
+              checked the report.
             </li>
             <li>
               <strong>Local Device Settings:</strong> Preferences such as sound,
@@ -109,16 +129,39 @@ export default function PrivacyPolicyPage() {
             by Google&apos;s Privacy Policy solely to support login and game
             services.
           </p>
+          <p className="mt-3">
+            The player ranking is stored with Google Firebase (Google Cloud),
+            which works for us as a service provider. The data is sent over an
+            encrypted connection. We do not use Firebase to show ads or to
+            follow you across other apps.
+          </p>
         </section>
 
         <section>
           <h2 className="font-display text-xl font-bold text-white">
-            5. Data Deletion & Contact Us
+            5. Keeping and Deleting Your Data
           </h2>
           <p className="mt-3">
+            Your line in the ranking is kept until you delete it. You can delete
+            it yourself at any time: open your profile in the game and turn off{" "}
+            <strong>&quot;Show me in the ranking&quot;</strong>. Your line and
+            your ranking ID are then deleted from our database.
+          </p>
+          <p className="mt-3">
+            You can also ask us by email. How to do this, and how to delete your
+            saved game, is explained on our page{" "}
+            <Link
+              href="/delete-data"
+              className="text-cyan-300 underline underline-offset-2"
+            >
+              Delete Your Data
+            </Link>
+            .
+          </p>
+          <p className="mt-3">
             You may disconnect Google Play Games access at any time from your
-            Google Account or Play Games app settings. For any privacy questions
-            or data deletion requests, contact us at{" "}
+            Google Account or Play Games app settings. For any privacy question,
+            contact us at{" "}
             <a
               href={`mailto:${STUDIO_INFO.email}`}
               className="text-cyan-300 underline underline-offset-2"

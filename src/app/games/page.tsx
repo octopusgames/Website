@@ -16,7 +16,7 @@ import { STUDIO_INFO } from "@/data/studio";
 
 export const metadata: Metadata = {
   title: "Games",
-  description: `Explore the ${STUDIO_INFO.name} catalog—ad-free tactile puzzles built for players aged 16+, collecting data only for Google Play Games login.`,
+  description: `Explore the ${STUDIO_INFO.name} catalog—ad-free tactile puzzles built for players aged 16+, with minimal data collection and no data selling.`,
 };
 
 export default function GamesCatalogPage() {
@@ -33,8 +33,8 @@ export default function GamesCatalogPage() {
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             We do not pad our catalog with rushed clones. Every release
             receives our full engineering and visual polish—crafted as an
-            ad-free experience built for players aged 16 and above, collecting
-            data only for Google Play Games login.
+            ad-free experience built for players aged 16 and above, with minimal
+            data collection and no data selling.
           </p>
         </div>
       </section>
@@ -65,7 +65,7 @@ export default function GamesCatalogPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-slate-200">
                       <Lock className="h-3.5 w-3.5 text-cyan-400" />
-                      Play Games Login Only
+                      Play Games Login
                     </span>
                   </div>
 

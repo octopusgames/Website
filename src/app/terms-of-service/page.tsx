@@ -88,7 +88,21 @@ export default function TermsOfServicePage() {
 
         <section>
           <h2 className="font-display text-xl font-bold text-white">
-            6. Contact
+            6. Player Names and Ranking
+          </h2>
+          <p className="mt-3">
+            In some games your game name, flag, icon and results are shown to
+            other players. Do not use a name that is insulting, hateful, sexual,
+            threatening, misleading or that contains private information about
+            anybody. Players can report a name in the game. We may change or
+            remove a name or a ranking entry that breaks these rules or that was
+            reached by cheating.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold text-white">
+            7. Contact
           </h2>
           <p className="mt-3">
             Questions regarding these Terms can be sent to{" "}
