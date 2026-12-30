@@ -43,6 +43,9 @@ export const metadata: Metadata = {
     type: "website",
     siteName: STUDIO_INFO.name,
   },
+  verification: {
+    google: "XYVC_6Mle0pNbl2zu11s9c3rKHKev0p_1gghlT7HyO0",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
