@@ -29,6 +29,7 @@ export interface StudioUpdate {
 export const STUDIO_INFO = {
   name: "Octopus Games",
   shortName: "Octopus",
+  siteUrl: "https://octopusgames.vercel.app",
   tagline: "Play Without Limits — calm, ad-free mobile puzzle craft for 16+ players.",
   description:
     "Octopus Games is an independent mobile game studio crafting tactile, focused puzzle experiences for players aged 16 and above—starting with our flagship release, Octa Color : Sort Puzzle.",
