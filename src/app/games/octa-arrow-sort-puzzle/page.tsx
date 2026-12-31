@@ -12,17 +12,62 @@ import {
 import { OctaArrowInteractiveDemo } from "@/components/OctaArrowInteractiveDemo";
 import { GooglePlayBadge } from "@/components/GooglePlayBadge";
 import { getGameBySlug } from "@/data/games";
+import { STUDIO_INFO } from "@/data/studio";
 
 const game = getGameBySlug("octa-arrow-sort-puzzle")!;
 
+const pageUrl = `${STUDIO_INFO.siteUrl}/games/${game.slug}`;
+const iconUrl = `${STUDIO_INFO.siteUrl}/images/octa-arrow-icon.png`;
+const searchTitle = `${game.title} – Android Game`;
+const searchDescription =
+  "Octa Arrow : Sort Puzzle is a free Android arrow puzzle game by Octopus Games. Tap the arrows in the right order and clear 100 levels. No ads.";
+
 export const metadata: Metadata = {
-  title: game.title,
-  description: game.tagline,
+  title: searchTitle,
+  description: searchDescription,
+  alternates: { canonical: pageUrl },
+  openGraph: {
+    title: searchTitle,
+    description: searchDescription,
+    url: pageUrl,
+    type: "website",
+    siteName: STUDIO_INFO.name,
+    images: [{ url: iconUrl, width: 512, height: 512, alt: `${game.title} icon` }],
+  },
+};
+
+// Game details for search engines (schema.org). Google wants VideoGame paired with an app type.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": ["MobileApplication", "VideoGame"],
+  name: game.title,
+  alternateName: "Octa Arrow",
+  description: searchDescription,
+  url: pageUrl,
+  image: iconUrl,
+  operatingSystem: "ANDROID",
+  gamePlatform: "Android",
+  applicationCategory: "GameApplication",
+  genre: "Puzzle",
+  installUrl: game.playStoreUrl,
+  sameAs: game.playStoreUrl,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+  publisher: {
+    "@type": "Organization",
+    name: STUDIO_INFO.name,
+    url: STUDIO_INFO.siteUrl,
+  },
 };
 
 export default function OctaArrowSortPuzzlePage() {
   return (
     <div className="bg-[#06090d]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Hero */}
       <section className="border-b border-white/[0.08] bg-octopus-glow">
         <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24 lg:px-8">

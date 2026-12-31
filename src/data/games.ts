@@ -191,7 +191,7 @@ export const GAMES_CATALOG: GameEntry[] = [
       "https://play.google.com/store/apps/details?id=com.octopusgames.octaarrowsortpuzzle",
     accentColor: "#8b5cf6",
     heroSummary:
-      "Unravel interlocking directional arrow mazes in exact sequence with crisp tactile motion, zero ad interruptions, and calm cognitive pacing for focused 16+ players.",
+      "Octa Arrow is a free arrow puzzle game for Android. Tap the arrows in the right order, clear 100 picture levels, and take all the time you need: no ads and no timer.",
     overview: [
       "Octa Arrow : Sort Puzzle brings the same calm, uninterrupted craft of Octopus Games to a clean spatial-sequencing challenge.",
       "Every board presents a tangled web of bent directional arrow paths—each path can only glide out of the maze when its forward exit lane is completely unobstructed. Finding the exact unlocking order turns dense geometric knots into smooth, rhythmic chain clears.",
@@ -224,9 +224,9 @@ export const GAMES_CATALOG: GameEntry[] = [
           "Sign in with Google Play Games and compare your levels and hearts with players from the whole world and your country—zero ad SDKs or data selling.",
       },
       {
-        title: "Instant Undo & Clean Resets",
+        title: "3 Hints & 3 Hearts per Level",
         description:
-          "Test sequences freely, step back cleanly, and master multi-arrow clears without penalty screens.",
+          "A blocked arrow costs a heart, so look before you tap. Stuck? Use one of three hints, or start the level again.",
       },
     ],
     vesselShapes: [],
